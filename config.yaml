@@ -1,13 +1,5 @@
-name: Repos to build for release
-environment:
-  name: example
-  permissions:
-    - name: example
-      permission: read
-    - name: example2
-      permission: write
-deployment:
-  code:
-    source:
-      libs: path/to/libs
-      entry: path/to/entry
+namespace: namespace_example
+location: location_example
+environment: dev
+
+resource_group_name: $(namespace)-$(location)-$(environment) # this will be replaced with the variables above

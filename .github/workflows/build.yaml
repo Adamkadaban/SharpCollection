@@ -6,18 +6,17 @@ on:
       - main
 
 jobs:
-  read-config:
-    name: Request new files
+  read-yaml:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
+      - name: checkout
+        uses: actions/checkout@v3
 
-    - name: Read config.yaml
-      id: getRepos
-      uses: pietrobolcato/action-read-yaml@1.0.0
-      with:
-        config: ${{ github.workspace }}/config.yaml
+      - name: read-yaml-file
+        uses: pietrobolcato/action-read-yaml@1.0.0
+        id: read_action_js
+        with:
+          config: ${{ github.workspace }}/examples/config_example.yaml
 
   build:
     name: Build binaries
