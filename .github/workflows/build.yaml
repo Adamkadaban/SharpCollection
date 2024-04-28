@@ -21,10 +21,10 @@ jobs:
       run: |
         choco install dotnet4.7 dotnet4.5 dotnet4.0 -y
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v1
-      with:
-        dotnet-version: '6.0.x' # Use the appropriate version of .NET
+    # - name: Setup .NET
+    #   uses: actions/setup-dotnet@v1
+    #   with:
+    #     dotnet-version: '6.0.x' # Use the appropriate version of .NET
 
     - name: Read config.yaml
       id: read_yaml
