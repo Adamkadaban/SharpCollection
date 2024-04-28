@@ -6,22 +6,24 @@ on:
       - main
 
 jobs:
-  build:
-    runs-on: windows-latest
-
+  read-config:
+    runs-on: ubuntu-latest
     steps:
     - name: Checkout code
       uses: actions/checkout@v2
 
-    # - name: Install Chocolatey
-    #   run: |
-    #     Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
-
     - name: Read config.yaml
-      id: read_yaml
+      id: getRepos
       uses: pietrobolcato/action-read-yaml@1.0.0
       with:
         config: ${{ github.workspace }}/config.yaml
+
+  build:
+    runs-on: windows-latest
+
+    # - name: Install Chocolatey
+    #   run: |
+    #     Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
 
     # - name: Test yaml file
     #   run: |

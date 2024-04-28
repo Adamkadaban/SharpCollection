@@ -1,4 +1,4 @@
-name: example
+name: Repos to build for release
 environment:
   name: example
   permissions:
