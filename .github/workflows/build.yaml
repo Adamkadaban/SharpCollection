@@ -17,6 +17,13 @@ jobs:
     #   run: |
     #     Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
 
+    - name: Read config.yaml
+      id: read_yaml
+      uses: pietrobolcato/action-read-yaml@1.0.0
+      with:
+        config: ${{ github.workspace }}/config.yaml
+
+      
     - name: Install .NET Framework 4.0, 4.5, and 4.7 SDKs
       run: |
         choco install dotnet4.7 dotnet4.5 dotnet4.0 -y
@@ -26,11 +33,7 @@ jobs:
     #   with:
     #     dotnet-version: '6.0.x' # Use the appropriate version of .NET
 
-    - name: Read config.yaml
-      id: read_yaml
-      uses: pietrobolcato/action-read-yaml@1.0.0
-      with:
-        config: ${{ github.workspace }}/config.yaml
+
 
     - name: Loop through config.yaml
       run: |
