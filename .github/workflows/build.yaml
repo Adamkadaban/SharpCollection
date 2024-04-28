@@ -20,7 +20,9 @@ jobs:
         config: ${{ github.workspace }}/config.yaml
 
   build:
+    name: Build binaries
     runs-on: windows-latest
+    steps:
 
     # - name: Install Chocolatey
     #   run: |
