@@ -1,0 +1,46 @@
+name: Build and Push Executables
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v1
+      with:
+        dotnet-version: '4.0.x' # Use the appropriate version of .NET
+
+    - name: Loop through config.yml
+      run: |
+        while IFS= read -r line; do
+          name=$(echo "$line" | cut -d' ' -f1)
+          repo=$(echo "$line" | cut -d' ' -f2)
+          description=$(echo "$line" | cut -d' ' -f3)
+          
+          # Clone the repository
+          git clone $repo $name
+          
+          # Build for x86 and x64, .NET Framework 4.0, 4.5, and 4.7
+          for arch in x86 x64; do
+            for framework in net40 net45 net47; do
+              cd $name
+              dotnet build --configuration Release --framework $framework --runtime win-$arch
+              mkdir -p "executables/$arch/$framework"
+              cp -r bin/Release/* "executables/$arch/$framework"
+              cd ..
+            done
+          done
+          
+          # Push executables to GitHub repo
+          git add executables/
+          git commit -m "Add executables for $name"
+          git push
+        done < config.yml
