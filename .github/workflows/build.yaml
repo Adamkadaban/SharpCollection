@@ -23,7 +23,11 @@ jobs:
       with:
         config: ${{ github.workspace }}/config.yaml
 
-      
+    # - name: Test yaml file
+    #   run: |
+    #     echo 
+
+
     - name: Install .NET Framework 4.0, 4.5, and 4.7 SDKs
       run: |
         choco install dotnet4.7 dotnet4.5 dotnet4.0 -y
@@ -33,34 +37,3 @@ jobs:
     #   with:
     #     dotnet-version: '6.0.x' # Use the appropriate version of .NET
 
-
-
-    - name: Loop through config.yaml
-      run: |
-        for entry in "${{ steps.read_yaml.outputs.yaml }}"; do
-          name=$(echo "$entry" | jq -r '.name')
-          repo=$(echo "$entry" | jq -r '.repo')
-          description=$(echo "$entry" | jq -r '.description')
-          
-          # Clone the repository
-          git clone $repo $name
-          
-          # Build for x86 and x64, .NET Framework 4.0, 4.5, and 4.7
-          for arch in x86 x64; do
-            for framework in net40 net45 net47; do
-              cd $name
-              dotnet build --configuration Release --framework $framework --runtime win-$arch
-              mkdir -p "executables/$arch/$framework"
-              cp -r bin/Release/* "executables/$arch/$framework"
-              cd ..
-            done
-          done
-          
-          # Push executables to GitHub repo
-          git add executables/
-          git commit -m "Add executables for $name"
-          git push
-        done
-      shell: bash
-      env:
-        JQ_VERSION: 1.6
