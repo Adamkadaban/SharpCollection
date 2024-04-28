@@ -1,5 +1,7 @@
-namespace: namespace_example
-location: location_example
-environment: dev
+name: config
+repos:
+  - name: SharpDPAPI
+    about: temp
 
-resource_group_name: $(namespace)-$(location)-$(environment) # this will be replaced with the variables above
+  - name: Seatbelt
+    about: temp2
