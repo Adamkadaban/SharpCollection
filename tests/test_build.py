@@ -151,8 +151,16 @@ class CommandLineTests(TempDirTestCase):
         config = {"version": 1, "tools": [entry(), entry(name="Second")]}
         self.write("config.yaml", json.dumps(config).encode())
         self.assertEqual(
-            self.main("matrix"), (0, '{"include":[{"name":"Example"},{"name":"Second"}]}\n', "")
+            self.main("matrix"),
+            (0, f'{{"include":[{{"name":"Example","ref":"{REF}"}},{{"name":"Second","ref":"{REF}"}}]}}\n', ""),
         )
+
+    def test_build_ref_override(self):
+        self.write("config.yaml", json.dumps({"version": 1, "tools": [entry()]}).encode())
+        with mock.patch.object(build, "build_tool", return_value=Path("output")) as mocked:
+            code, _, _ = self.main("build", "Example", "--ref", "a" * 40, "--output", "output")
+        self.assertEqual(code, 0)
+        self.assertEqual(mocked.call_args.args[0].ref, "a" * 40)
 
     def test_bad_yaml_fails_without_stdout(self):
         for content, message in (

@@ -8,7 +8,7 @@ Inspect upstream source and build logs before using a binary. Run it only on sys
 
 ## Pipeline
 
-The [workflow](.github/workflows/build.yaml) validates contributor changes, builds each enabled tool on Windows, and uploads the binaries plus `manifest.json` and `SHA256SUMS`. Trusted runs also request native GitHub artifact attestations. After successful builds and attestation, runs on `main` publish changed binaries and refresh this catalog. The schedule runs at 03:00 UTC daily; manual publication from `main` is also supported.
+The [workflow](.github/workflows/build.yaml) validates contributor changes, builds each enabled tool on Windows, and uploads the binaries plus `manifest.json` and `SHA256SUMS`. Trusted runs also request native GitHub artifact attestations. After successful builds and attestation, runs on `main` publish changed binaries and refresh this catalog. The schedule runs at 03:00 UTC daily and builds only tools whose tracked upstream branch has changed since the pinned commit. When those builds succeed, their new commits are recorded in `config.yaml`. Pushes and normal manual runs still build all enabled tools for validation; manual dispatch can also select upstream-change detection.
 
 Published files use the same layout as the reference collection:
 
@@ -163,6 +163,8 @@ To build a tool locally on Windows with `git`, `msbuild` and `uv` installed:
 ```sh
 uv run --no-project --with-requirements requirements.txt python scripts/build.py build Rubeus --output artifacts
 ```
+
+Tools normally track their upstream default branch. Set `branch` to track a different branch, or `track: false` to retain a historical commit without polling it.
 
 ## Credits
 

@@ -86,6 +86,19 @@ class PublicationTests(unittest.TestCase):
             publish.main(["--repository", str(self.repo), "--readme-only", "--check"]), 0
         )
 
+    def test_applies_upstream_changes_before_validating_artifacts(self):
+        path = self.artifact()
+        manifest = path / "manifest.json"
+        data = json.loads(manifest.read_text())
+        data["ref"] = "b" * 40
+        for record in data["artifacts"]:
+            record["ref"] = "b" * 40
+        manifest.write_text(json.dumps(data))
+        state = self.root / "changes.json"
+        state.write_text(json.dumps({"changes": {"Example": "b" * 40}}))
+        self.assertEqual(publish.publish(self.artifacts, self.repo, state), 1)
+        self.assertEqual(build.load_config(self.repo / "config.yaml")[0].ref, "b" * 40)
+
 
 if __name__ == "__main__":
     unittest.main()

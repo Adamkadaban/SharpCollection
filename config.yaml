@@ -367,6 +367,7 @@ tools:
 - name: Grouper2
   repository: https://github.com/l0ss/Grouper2
   ref: 1fd8183d9dfe79cfd839bb454be1898caf73268a
+  track: false
   solution: Grouper2/Grouper2.csproj
   toolchain: msbuild
   restore: true
@@ -424,6 +425,7 @@ tools:
 - name: Inveigh
   repository: https://github.com/Kevin-Robertson/InveighZero
   ref: 340706ef2741db3feb41ae04bd6ad279b4bf9797
+  track: false
   solution: Inveigh/Inveigh.csproj
   toolchain: msbuild
   restore: true
@@ -1483,6 +1485,7 @@ tools:
 - name: SharpHound
   repository: https://github.com/SpecterOps/SharpHound
   ref: 3a227dd49008416508e4aabf3a489a5c53cac940
+  branch: 2.X
   solution: Sharphound.csproj
   toolchain: msbuild
   restore: true

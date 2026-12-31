@@ -14,6 +14,10 @@ on:
         description: Commit the built binaries to main (main only)
         type: boolean
         default: false
+      detect_changes:
+        description: Build only tools whose upstream branch changed
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,6 +40,7 @@ jobs:
       contents: read
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      has_changes: ${{ steps.matrix.outputs.has_changes }}
       inputs-hash: ${{ steps.inputs.outputs.hash }}
     steps:
       - name: Reject publishing from other branches
@@ -70,9 +75,31 @@ jobs:
 
       - name: Generate build matrix
         id: matrix
+        env:
+          DETECT: ${{ github.event_name == 'schedule' || inputs.detect_changes }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          matrix="$(uv run --no-project --with-requirements requirements.txt python scripts/build.py matrix)"
+          if [ "$DETECT" = "true" ]; then
+            matrix="$(uv run --no-project --with-requirements requirements.txt python scripts/changes.py --config config.yaml --output changes.json)"
+            count="$(jq '.changes | length' changes.json)"
+            if [ "$count" -gt 0 ]; then
+              echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            matrix="$(uv run --no-project --with-requirements requirements.txt python scripts/build.py matrix)"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
           echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload upstream changes
+        if: (github.event_name == 'schedule' || inputs.detect_changes) && steps.matrix.outputs.has_changes == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream-changes
+          path: changes.json
+          if-no-files-found: error
 
       - name: Record build inputs
         id: inputs
@@ -83,6 +110,7 @@ jobs:
   build:
     name: Build ${{ matrix.name }}
     needs: validate
+    if: needs.validate.outputs.has_changes == 'true'
     runs-on: windows-2022
     timeout-minutes: 45
     permissions:
@@ -113,7 +141,8 @@ jobs:
         shell: pwsh
         env:
           TOOL: ${{ matrix.name }}
-        run: uv run --no-project --with-requirements requirements.txt python scripts/build.py build "$env:TOOL" --output artifacts
+          REF: ${{ matrix.ref }}
+        run: uv run --no-project --with-requirements requirements.txt python scripts/build.py build "$env:TOOL" --ref "$env:REF" --output artifacts
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -128,6 +157,7 @@ jobs:
     needs: [validate, build]
     if: >-
       !cancelled() && needs.validate.result == 'success' &&
+      needs.validate.outputs.has_changes == 'true' &&
       contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -153,7 +183,7 @@ jobs:
         shell: bash
         working-directory: downloaded
         run: |
-          find . -type f \( -iname '*.exe' -o -iname '*.dll' \) -printf '%P\0' | sort -z | xargs -0 -r sha256sum > ../subjects.sha256
+          find . -type f \( -iname '*.exe' -o -iname '*.dll' -o -name 'manifest.json' \) -printf '%P\0' | sort -z | xargs -0 -r sha256sum > ../subjects.sha256
           test -s ../subjects.sha256
           cat ../subjects.sha256
 
@@ -178,6 +208,7 @@ jobs:
     needs: [validate, build, attest]
     if: >-
       github.ref == 'refs/heads/main' &&
+      needs.validate.outputs.has_changes == 'true' &&
       (github.event_name == 'push' ||
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && inputs.publish))
@@ -223,15 +254,20 @@ jobs:
           merge-multiple: true
 
       - name: Generate output
-        run: uv run --no-project --with-requirements requirements.txt python scripts/publish.py --artifacts downloaded --repository .
+        run: |
+          if [ -f downloaded/changes.json ]; then
+            uv run --no-project --with-requirements requirements.txt python scripts/publish.py --artifacts downloaded --repository . --changes downloaded/changes.json
+          else
+            uv run --no-project --with-requirements requirements.txt python scripts/publish.py --artifacts downloaded --repository .
+          fi
 
       - name: Commit output
         id: commit
         run: |
           rm -rf downloaded
-          git add --all -- README.md 'NetFramework_*'
+          git add --all -- README.md config.yaml 'NetFramework_*'
           if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
-            echo "::error::publish.py changed files other than README.md and NetFramework_*"
+            echo "::error::publish.py changed files other than README.md, config.yaml and NetFramework_*"
             git status --short
             exit 1
           fi

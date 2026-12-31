@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import build
+import changes
 
 START = "<!-- catalog:start -->"
 END = "<!-- catalog:end -->"
@@ -152,7 +153,9 @@ def render_readme(text: str, tools: list[build.Tool]) -> str:
     return f"{before}{START}\n{catalog(tools)}\n{END}{after}"
 
 
-def publish(root: Path, repository: Path) -> int:
+def publish(root: Path, repository: Path, changes_file: Path | None = None) -> int:
+    if changes_file is not None:
+        changes.apply_changes(repository / "config.yaml", changes.read_changes(changes_file))
     tools = build.load_config(repository / "config.yaml")
     outputs = read_artifacts(root, tools)
     changed = 0
@@ -179,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--readme-only", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--changes", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.readme_only:
@@ -192,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.artifacts is None:
             raise build.BuildError("--artifacts is required unless --readme-only is used")
         else:
-            changed = publish(args.artifacts, args.repository)
+            changed = publish(args.artifacts, args.repository, args.changes)
             print(f"{changed} changed binary file(s)")
         return 0
     except (build.BuildError, OSError, ValueError, KeyError, TypeError) as error:

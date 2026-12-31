@@ -40,7 +40,7 @@ TOOLCHAINS = ("msbuild", "dotnet", "csc")
 REQUIRED_FIELDS = ("name", "repository", "ref", "solution", "artifacts")
 OPTIONAL_FIELDS = (
     "configuration", "platform", "restore", "toolchain", "targets", "enabled", "note",
-    "output", "aliases", "properties", "references",
+    "output", "aliases", "properties", "references", "branch", "track",
 )
 
 # Targeting packs that current Visual Studio releases no longer ship, keyed by
@@ -146,6 +146,8 @@ class Tool:
     aliases: tuple[str, ...] = ()
     properties: tuple[tuple[str, str], ...] = ()
     references: tuple[str, ...] = ()
+    branch: str | None = None
+    track: bool = True
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -314,6 +316,15 @@ def _note(value: Any) -> str:
     return value
 
 
+def _branch(value: Any) -> str:
+    if not isinstance(value, str) or not value or value.startswith("-") or ".." in value or "//" in value:
+        raise ConfigError("branch must be a safe Git branch name")
+    value = value.removeprefix("refs/heads/")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", value) or value.endswith("."):
+        raise ConfigError("branch must be a safe Git branch name")
+    return value
+
+
 VALIDATORS = {
     "name": lambda value: _match(NAME_RE, value, "a name matching [A-Za-z0-9][A-Za-z0-9_-]*"),
     "repository": _repository,
@@ -331,6 +342,8 @@ VALIDATORS = {
     "aliases": _aliases,
     "properties": _properties,
     "references": _references,
+    "branch": _branch,
+    "track": _restore,
 }
 
 
@@ -400,7 +413,8 @@ def load_config(path: Path) -> list[Tool]:
 
 def matrix_json(tools: list[Tool]) -> str:
     return json.dumps(
-        {"include": [{"name": tool.name} for tool in tools if tool.enabled]}, separators=(",", ":")
+        {"include": [{"name": tool.name, "ref": tool.ref} for tool in tools if tool.enabled]},
+        separators=(",", ":"),
     )
 
 
@@ -992,6 +1006,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     build = commands.add_parser("build", help="build one configured tool")
     build.add_argument("tool")
     build.add_argument("--output", type=Path, required=True)
+    build.add_argument("--ref", help="override the configured upstream commit")
     return parser.parse_args(argv)
 
 
@@ -1008,6 +1023,9 @@ def main(argv: list[str] | None = None) -> int:
             if tool is None:
                 known = ", ".join(tool.name for tool in tools)
                 raise BuildError(f"unknown tool {args.tool!r}; configured tools: {known}")
+            if args.ref:
+                ref = _match(REF_RE, args.ref, "a full 40-character commit SHA").lower()
+                tool = replace(tool, ref=ref)
             log(f"{tool.name}: artifacts written to {build_tool(tool, args.output)}")
     except (BuildError, OSError) as error:
         log(f"error: {error}")
