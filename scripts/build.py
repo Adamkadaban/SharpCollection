@@ -40,7 +40,7 @@ TOOLCHAINS = ("msbuild", "dotnet", "csc")
 REQUIRED_FIELDS = ("name", "repository", "ref", "solution", "artifacts")
 OPTIONAL_FIELDS = (
     "configuration", "platform", "restore", "toolchain", "targets", "enabled", "note",
-    "output", "aliases", "properties",
+    "output", "aliases", "properties", "references",
 )
 
 # Targeting packs that current Visual Studio releases no longer ship, keyed by
@@ -145,6 +145,7 @@ class Tool:
     output: str | None = None
     aliases: tuple[str, ...] = ()
     properties: tuple[tuple[str, str], ...] = ()
+    references: tuple[str, ...] = ()
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -297,6 +298,12 @@ def _properties(value: Any) -> tuple[tuple[str, str], ...]:
     return tuple(sorted(result))
 
 
+def _references(value: Any) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise ConfigError("references must be a list")
+    return tuple(_match(re.compile(r"[A-Za-z][A-Za-z0-9_.]*"), item, "an assembly name") for item in value)
+
+
 def _folder(value: Any) -> str:
     return _match(re.compile(r"NetFramework_(4\.0|4\.5|4\.7)_(Any|x64|x86)"), value, "a published output folder")
 
@@ -323,6 +330,7 @@ VALIDATORS = {
     "output": _output,
     "aliases": _aliases,
     "properties": _properties,
+    "references": _references,
 }
 
 
@@ -500,6 +508,33 @@ def target_frameworks(solution: Path, checkout: Path) -> set[str]:
             # Classic projects use the MSBuild XML namespace; SDK-style ones have none.
             if element.tag.rpartition("}")[2] == "TargetFrameworkVersion" and element.text:
                 frameworks.add(element.text.strip())
+    return frameworks
+
+
+def dependency_frameworks(solution: Path, checkout: Path) -> set[str]:
+    """Find classic framework packs required by referenced projects."""
+    seen = set()
+    frameworks = set()
+
+    def visit(project: Path):
+        if project in seen or not _inside(project, checkout) or not project.is_file():
+            return
+        seen.add(project)
+        root = ElementTree.fromstring(project.read_bytes())
+        for element in root.iter():
+            tag = element.tag.rpartition("}")[2]
+            if tag in {"TargetFrameworkVersion", "TargetFramework", "TargetFrameworks"} and element.text:
+                for value in re.split(r"[;,\s]+", element.text.strip()):
+                    if value.startswith("v") and re.fullmatch(r"v[0-9]+(?:\.[0-9]+){1,2}", value):
+                        frameworks.add(value)
+                    elif value.startswith("net") and re.fullmatch(r"net[0-9]{2,3}", value):
+                        digits = value[3:]
+                        frameworks.add("v" + ".".join(digits))
+            if tag == "ProjectReference" and element.attrib.get("Include"):
+                visit(project.parent / element.attrib["Include"].replace("\\", "/"))
+
+    if solution.suffix.lower() == ".csproj":
+        visit(solution)
     return frameworks
 
 
@@ -761,6 +796,31 @@ def ensure_packages_config(solution: Path) -> None:
     manifest.write_text("<packages>\n" + "\n".join(lines) + "\n</packages>\n", encoding="utf-8")
 
 
+def ensure_references(solution: Path, names: tuple[str, ...], references: Path, framework: str) -> None:
+    if not names or solution.suffix.lower() != ".csproj":
+        return
+    text = solution.read_text(encoding="utf-8-sig", errors="replace")
+    root = ElementTree.fromstring(text)
+    existing = {
+        element.attrib.get("Include", "").split(",")[0]
+        for element in root.iter() if element.tag.rpartition("}")[2] == "Reference"
+    }
+    missing = [name for name in names if name not in existing]
+    if not missing:
+        return
+    directory = references / REFERENCE_PACKAGE_ROOT / ".NETFramework" / framework
+    items = []
+    for name in missing:
+        direct = directory / f"{name}.dll"
+        facade = directory / "Facades" / f"{name}.dll"
+        hint = direct if direct.is_file() else facade if facade.is_file() else None
+        body = f"<HintPath>{hint}</HintPath>" if hint else ""
+        items.append(f'<Reference Include="{name}">{body}</Reference>')
+    group = "<ItemGroup>" + "".join(items) + "</ItemGroup>"
+    text = re.sub(r"</Project>\s*$", group + "</Project>", text, flags=re.IGNORECASE)
+    solution.write_text(text, encoding="utf-8-sig")
+
+
 def sha256_file(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -841,6 +901,7 @@ def build_tool(tool: Tool, output: Path) -> Path:
                 write_output(tool, checkout, collect_artifacts(tool, checkout), destination)
             return destination
         frameworks = {target.framework for target in tool.targets}
+        frameworks.update(dependency_frameworks(solution, checkout))
         properties = reference_properties(solution, checkout, references, frameworks)
         records = []
         checkouts = {(tool.repository, tool.ref): checkout}
@@ -868,6 +929,7 @@ def build_tool(tool: Tool, output: Path) -> Path:
                 )
                 if source_tool.restore:
                     ensure_packages_config(target_solution)
+                ensure_references(target_solution, source_tool.references, references, target.framework)
                 command = build_command(source_tool, target_solution, program, [
                     *properties, f"/p:OutputPath={output_root}{os.sep}",
                     f"/p:OutDir={output_root}{os.sep}",

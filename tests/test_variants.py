@@ -118,6 +118,31 @@ class VariantTests(unittest.TestCase):
             self.assertIn('id="TaskScheduler" version="2.8.11"', manifest)
             self.assertIn('id="Fody" version="4.2.1"', manifest)
 
+    def test_dependency_frameworks_include_classic_project_references(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "Dependency").mkdir()
+            main = root / "Main.csproj"
+            main.write_text('<Project><ItemGroup><ProjectReference Include="Dependency/Dependency.csproj" /></ItemGroup></Project>')
+            (root / "Dependency" / "Dependency.csproj").write_text(
+                "<Project><TargetFrameworks>netstandard2.0;net40</TargetFrameworks></Project>"
+            )
+            self.assertEqual(build.dependency_frameworks(main, root), {"v4.0"})
+
+    def test_adds_missing_framework_references(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = root / "Main.csproj"
+            project.write_text("<Project><ItemGroup><Reference Include=\"System\" /></ItemGroup></Project>")
+            refs = root / "references" / "build" / ".NETFramework" / "v4.7.2" / "Facades"
+            refs.mkdir(parents=True)
+            (refs / "System.Runtime.InteropServices.RuntimeInformation.dll").touch()
+            build.ensure_references(project, ("System.Runtime.InteropServices.RuntimeInformation",),
+                                    root / "references", "v4.7.2")
+            text = project.read_text()
+            self.assertIn('Reference Include="System.Runtime.InteropServices.RuntimeInformation"', text)
+            self.assertIn("Facades", text)
+
     def test_prefers_merged_output_when_both_names_exist(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

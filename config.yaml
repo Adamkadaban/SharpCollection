@@ -427,6 +427,9 @@ tools:
   solution: Inveigh/Inveigh.csproj
   toolchain: msbuild
   restore: true
+  references:
+  - System.DirectoryServices
+  - System.DirectoryServices.Protocols
   artifacts:
   - '**/Inveigh.exe'
   output: Inveigh.exe
@@ -777,6 +780,8 @@ tools:
   solution: ShadowSpray/ShadowSpray.csproj
   toolchain: msbuild
   restore: true
+  references:
+  - System.Runtime.InteropServices.RuntimeInformation
   artifacts:
   - '**/ShadowSpray.exe'
   output: ShadowSpray.exe
@@ -2588,6 +2593,8 @@ tools:
   solution: Whisker/Whisker.csproj
   toolchain: msbuild
   restore: true
+  references:
+  - System.Core
   artifacts:
   - '**/Whisker.exe'
   output: Whisker.exe
