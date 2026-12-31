@@ -523,7 +523,7 @@ def dependency_frameworks(solution: Path, checkout: Path) -> set[str]:
         root = ElementTree.fromstring(project.read_bytes())
         for element in root.iter():
             tag = element.tag.rpartition("}")[2]
-            if tag in {"TargetFrameworkVersion", "TargetFramework", "TargetFrameworks"} and element.text:
+            if project != solution and tag in {"TargetFrameworkVersion", "TargetFramework", "TargetFrameworks"} and element.text:
                 for value in re.split(r"[;,\s]+", element.text.strip()):
                     if value.startswith("v") and re.fullmatch(r"v[0-9]+(?:\.[0-9]+){1,2}", value):
                         frameworks.add(value)
@@ -817,7 +817,7 @@ def ensure_references(solution: Path, names: tuple[str, ...], references: Path, 
         body = f"<HintPath>{hint}</HintPath>" if hint else ""
         items.append(f'<Reference Include="{name}">{body}</Reference>')
     group = "<ItemGroup>" + "".join(items) + "</ItemGroup>"
-    text = re.sub(r"</Project>\s*$", group + "</Project>", text, flags=re.IGNORECASE)
+    text = re.sub(r"</Project>\s*$", lambda _: group + "</Project>", text, flags=re.IGNORECASE)
     solution.write_text(text, encoding="utf-8-sig")
 
 

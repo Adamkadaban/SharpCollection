@@ -123,7 +123,7 @@ class VariantTests(unittest.TestCase):
             root = Path(temporary)
             (root / "Dependency").mkdir()
             main = root / "Main.csproj"
-            main.write_text('<Project><ItemGroup><ProjectReference Include="Dependency/Dependency.csproj" /></ItemGroup></Project>')
+            main.write_text('<Project><TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion><ItemGroup><ProjectReference Include="Dependency/Dependency.csproj" /></ItemGroup></Project>')
             (root / "Dependency" / "Dependency.csproj").write_text(
                 "<Project><TargetFrameworks>netstandard2.0;net40</TargetFrameworks></Project>"
             )
@@ -142,6 +142,18 @@ class VariantTests(unittest.TestCase):
             text = project.read_text()
             self.assertIn('Reference Include="System.Runtime.InteropServices.RuntimeInformation"', text)
             self.assertIn("Facades", text)
+
+    def test_reference_hint_paths_do_not_interpret_regex_escapes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = root / "Main.csproj"
+            project.write_text("<Project></Project>")
+            references = root / r"C:\Users" / "references"
+            directory = references / "build" / ".NETFramework" / "v4.0"
+            directory.mkdir(parents=True)
+            (directory / "System.DirectoryServices.dll").touch()
+            build.ensure_references(project, ("System.DirectoryServices",), references, "v4.0")
+            self.assertIn(r"C:\Users", project.read_text())
 
     def test_prefers_merged_output_when_both_names_exist(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -352,11 +352,11 @@ tools:
   - '**/Group3r.exe'
   output: Group3r.exe
   targets:
-  - framework: v4.5
+  - framework: v4.5.1
     platform: Any CPU
-  - framework: v4.5
+  - framework: v4.5.1
     platform: x64
-  - framework: v4.5
+  - framework: v4.5.1
     platform: x86
   - framework: v4.7
     platform: Any CPU
@@ -786,11 +786,11 @@ tools:
   - '**/ShadowSpray.exe'
   output: ShadowSpray.exe
   targets:
-  - framework: v4.7
+  - framework: v4.7.2
     platform: Any CPU
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x64
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x86
 - name: Sharp-Killer
   repository: https://github.com/S1lkys/SharpKiller
@@ -2599,11 +2599,11 @@ tools:
   - '**/Whisker.exe'
   output: Whisker.exe
   targets:
-  - framework: v4.7
+  - framework: v4.7.2
     platform: Any CPU
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x64
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x86
 - name: winPEAS
   repository: https://github.com/peass-ng/PEASS-ng
