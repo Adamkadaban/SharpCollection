@@ -1,32 +1,2613 @@
 version: 1
-
 tools:
-  - name: Rubeus
-    repository: https://github.com/GhostPack/Rubeus
-    ref: 74215f68ea70bd6a66c008da91bf5fe21d20b154
-    solution: Rubeus.sln
-    configuration: Release
+- name: ADCollector
+  repository: https://github.com/dev-2null/ADCollector
+  ref: bf94d6bcb40b99956ac29a1ed284b75434e68ee0
+  solution: ADCollector3/ADCollector3.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ADCollector.exe'
+  output: ADCollector.exe
+  targets:
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7.2
     platform: Any CPU
-    restore: true
-    artifacts:
-      - Rubeus/bin/Release/Rubeus.exe
-
-  - name: Seatbelt
-    repository: https://github.com/GhostPack/Seatbelt
-    ref: 392171df84472591d4eae7ebd5b1cdc96ba91377
-    solution: Seatbelt.sln
-    configuration: Release
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+- name: ADCSPwn
+  repository: https://github.com/bats3c/ADCSPwn
+  ref: df11f6607316f40f218cab43f36b6c922fb830bc
+  solution: ADCSPwn/ADCSPwn.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ADCSPwn.exe'
+  output: ADCSPwn.exe
+  targets:
+  - framework: v4.0
     platform: Any CPU
-    restore: true
-    artifacts:
-      - Seatbelt/bin/Release/Seatbelt.exe
-
-  - name: SharpUp
-    repository: https://github.com/GhostPack/SharpUp
-    ref: 8a7579174ed447181835cb82bf2ec0279e9110d0
-    solution: SharpUp.sln
-    configuration: Release
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
     platform: Any CPU
-    restore: true
-    artifacts:
-      - SharpUp/bin/Release/SharpUp.exe
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: ADFSDump
+  repository: https://github.com/mandiant/ADFSDump
+  ref: e55b6f52523875eff4ea60ee9560e335c0ce6c8e
+  solution: ADFSDump/ADFSDump.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ADFSDump.exe'
+  output: ADFSDump.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: ADSearch
+  repository: https://github.com/tomcarver16/ADSearch
+  ref: cb4d03f17876571b276fe44bb3b89ccd63c5ed5a
+  solution: ADSearch/ADSearch.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ADSearch.exe'
+  output: ADSearch.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: AtYourService
+  repository: https://github.com/mitchmoser/AtYourService
+  ref: 2dfd5156780d482ea8af363d8095ec183a2ce51c
+  solution: AtYourService/AtYourService.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/AtYourService.exe'
+  output: AtYourService.exe
+  targets:
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: BadAssMacros
+  repository: https://github.com/Inf0secRabbit/BadAssMacros
+  ref: 3810641b2332fea0c7bcc1c09a5d67fcacb553ef
+  solution: BadAssMacros/BadAssMacros.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/BadAssMacros.exe'
+  output: BadAssMacros.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: BetterSafetyKatz
+  repository: https://github.com/Flangvik/BetterSafetyKatz
+  ref: 03769b598bc835da31fb57ee368f2d724457b7cc
+  solution: SafetyKatz/BetterSafetyKatz.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/BetterSafetyKatz.exe'
+  output: BetterSafetyKatz.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Certify
+  repository: https://github.com/GhostPack/Certify
+  ref: ce9a4d27d2f18d391c141ebdc8cb82fa5f6b88e3
+  solution: Certify/Certify.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Certify.exe'
+  output: Certify.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7.2
+    platform: Any CPU
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+  properties:
+    DefineConstants: TRACE
+- name: Crop
+  repository: https://github.com/mdsecactivebreach/Farmer
+  ref: 1f37598125a92c9edf41295c6c1b7c258143968d
+  solution: Farmer.sln
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Crop.exe'
+  output: Crop.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+  enabled: false
+  note: Upstream repository is unavailable (GitHub 404); the historical Azure build commit is retained, and the published
+    binary is not copied.
+- name: DeployPrinterNightmare
+  repository: https://github.com/Flangvik/DeployPrinterNightmare
+  ref: 5fe9bc06efdd4752e772b7ab77c8ff3e381147ea
+  solution: DeployPrinterNightmare/DeployPrinterNightmare/DeployPrinterNightmare.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/DeployPrinterNightmare.exe'
+  output: DeployPrinterNightmare.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: EDD
+  repository: https://github.com/RedSiege/EDD
+  ref: ce38301fedbe6e5326e656c02d9c63893a35aded
+  solution: EDD/EDD.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/EDD.exe'
+  output: EDD.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Farmer
+  repository: https://github.com/mdsecactivebreach/Farmer
+  ref: 1f37598125a92c9edf41295c6c1b7c258143968d
+  solution: Farmer.sln
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Farmer.exe'
+  output: Farmer.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+  enabled: false
+  note: Upstream repository is unavailable (GitHub 404); the historical Azure build commit is retained, and the published
+    binary is not copied.
+- name: ForgeCert
+  repository: https://github.com/GhostPack/ForgeCert
+  ref: 998a0c6bcec430c46aeb1e527e434ce5f66512e1
+  solution: ForgeCert/ForgeCert.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ForgeCert.exe'
+  output: ForgeCert.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: GMSAPasswordReader
+  repository: https://github.com/rvazarkar/GMSAPasswordReader
+  ref: f8406f8f1294e07faedc416e9ffb472c15ff88f8
+  solution: GMSAPasswordReader.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/GMSAPasswordReader.exe'
+  output: GMSAPasswordReader.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Group3r
+  repository: https://github.com/Group3r/Group3r
+  ref: 3c4911ed65e09f0935ca4e684b72bf650233602f
+  solution: Group3r/Group3r.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Group3r.exe'
+  output: Group3r.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Grouper2
+  repository: https://github.com/l0ss/Grouper2
+  ref: 1fd8183d9dfe79cfd839bb454be1898caf73268a
+  solution: Grouper2/Grouper2.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Grouper2.exe'
+  output: Grouper2.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+  note: Upstream is deprecated; rebuilds use the last source commit before removal.
+- name: Internal-Monologue
+  repository: https://github.com/eladshamir/Internal-Monologue
+  ref: 4694611f78f211ca4a0381cd3daca1310ced4293
+  solution: InternalMonologueExe/InternalMonologueExe.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/InternalMonologue.exe'
+  output: InternalMonologue.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Inveigh
+  repository: https://github.com/Kevin-Robertson/InveighZero
+  ref: 340706ef2741db3feb41ae04bd6ad279b4bf9797
+  solution: Inveigh/Inveigh.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Inveigh.exe'
+  output: Inveigh.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+  note: Flangvik paused this pipeline; rebuilds use the last source commit before the repository moved.
+- name: KrbRelay
+  repository: https://github.com/cube0x0/KrbRelay
+  ref: 0c170134b9ef275a14b725aa718c4e3ca862dcdf
+  solution: KrbRelay/KrbRelay.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/KrbRelay.exe'
+  output: KrbRelay.exe
+  targets:
+  - framework: v4.7.2
+    platform: Any CPU
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+- name: KrbRelayUp
+  repository: https://github.com/Dec0ne/KrbRelayUp
+  ref: e919f78afbacdb2c2e86f17267674069a377011c
+  solution: KrbRelayUp/KrbRelayUp.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/KrbRelayUp.exe'
+  output: KrbRelayUp.exe
+  targets:
+  - framework: v4.7.2
+    platform: Any CPU
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+- name: LockLess
+  repository: https://github.com/GhostPack/Lockless
+  ref: 8e44cd035e269a1d2e237ccc7794a59519f5b4bd
+  solution: LockLess/LockLess.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/LockLess.exe'
+  output: LockLess.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Moriarty
+  repository: https://github.com/BC-SECURITY/Moriarty
+  ref: 7ad4aa414021cc1be0d1a781cf1b727e3d5d3c34
+  solution: Moriarty/Moriarty.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Moriarty.exe'
+  output: Moriarty.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: PassTheCert
+  repository: https://github.com/AlmondOffSec/PassTheCert
+  ref: b210d0f16e70e29e9ced2035483b272bbd1d02ea
+  solution: C#/PassTheCert/PassTheCert.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/PassTheCert.exe'
+  output: PassTheCert.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: PurpleSharp
+  repository: https://github.com/mvelazc0/PurpleSharp
+  ref: cc9d6248770260253739bb4c37bb2585b1275f24
+  solution: PurpleSharp/PurpleSharp.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/PurpleSharp.exe'
+  output: PurpleSharp.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Rubeus
+  repository: https://github.com/GhostPack/Rubeus
+  ref: 74215f68ea70bd6a66c008da91bf5fe21d20b154
+  solution: Rubeus/Rubeus.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Rubeus.exe'
+  output: Rubeus.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: RunasCs
+  repository: https://github.com/antonioCoco/RunasCs
+  ref: a1e47b55952fadd46bf097be74a6efbcbe846c2b
+  solution: RunasCs.cs
+  toolchain: csc
+  restore: false
+  artifacts:
+  - '**/RunasCs.exe'
+  output: RunasCs.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+  aliases:
+  - _RunasCs.exe
+- name: SafetyKatz
+  repository: https://github.com/GhostPack/SafetyKatz
+  ref: 715b311f76eb3a4c8d00a1bd29c6cd1899e450b7
+  solution: SafetyKatz/SafetyKatz.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SafetyKatz.exe'
+  output: SafetyKatz.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SauronEye
+  repository: https://github.com/vivami/SauronEye
+  ref: 0019969cf846c76936493fa34c9a0343a7fe7478
+  solution: src/SauronEye/SauronEye.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SauronEye.exe'
+  output: SauronEye.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Scout
+  repository: https://github.com/jaredhaight/scout
+  ref: 7d3bfb9702253363215d8f86c57e67bee61139fa
+  solution: scout.sln
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/scout.exe'
+  output: scout.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+  enabled: false
+  note: Upstream repository is unavailable (GitHub 404); the historical Azure build commit is retained, and the published
+    binary is not copied.
+- name: SearchOutlook
+  repository: https://github.com/RedLectroid/SearchOutlook
+  ref: 12651cea57ae5a39b1d4a73d2218340548fbe3ab
+  solution: SearchOutlook/SearchOutlook.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SearchOutlook.exe'
+  output: SearchOutlook.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Seatbelt
+  repository: https://github.com/GhostPack/Seatbelt
+  ref: 392171df84472591d4eae7ebd5b1cdc96ba91377
+  solution: Seatbelt/Seatbelt.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Seatbelt.exe'
+  output: Seatbelt.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: ShadowSpray
+  repository: https://github.com/Dec0ne/ShadowSpray
+  ref: ee9dc0ec485bb3a82b95d8ea1aa28321b318120c
+  solution: ShadowSpray/ShadowSpray.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ShadowSpray.exe'
+  output: ShadowSpray.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Sharp-Killer
+  repository: https://github.com/S1lkys/SharpKiller
+  ref: 77c02b9eb6102a5a40e8f6c4587f8bfb4f1ab485
+  solution: Sharp-Killer.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Sharp-Killer.exe'
+  output: Sharp-Killer.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Sharp-SMBExec
+  repository: https://github.com/checkymander/Sharp-SMBExec
+  ref: 2f063624724352314a7fa9dd8b4a252425933e7e
+  solution: SharpInvoke-SMBExec/SharpInvoke-SMBExec.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Sharp-SMBExec.exe'
+  output: Sharp-SMBExec.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpADWS
+  repository: https://github.com/wh0amitz/SharpADWS
+  ref: d6763348f5709ba7e404e980c14df8752bb85994
+  solution: SharpADWS/SharpADWS.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpADWS.exe'
+  output: SharpADWS.exe
+  targets:
+  - framework: v4.7.2
+    platform: Any CPU
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+- name: SharpAllowedToAct
+  repository: https://github.com/pkb1s/SharpAllowedToAct
+  ref: 76b4077d08cbaeb1a7920a0d451aefcc47538bae
+  solution: SharpAllowedToAct/SharpAllowedToAct.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpAllowedToAct.exe'
+  output: SharpAllowedToAct.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpAppLocker
+  repository: https://github.com/Flangvik/SharpAppLocker
+  ref: dd8fb28abef2836018925d2a27858e1a4a5b823c
+  solution: SharpApplocker/SharpApplocker.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpAppLocker.exe'
+  output: SharpAppLocker.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpBlock
+  repository: https://github.com/CCob/SharpBlock
+  ref: c7f6fcb9ca9ffa80fe8862b165196098d9afbe20
+  solution: SharpBlock.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpBlock.exe'
+  output: SharpBlock.exe
+  targets:
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+- name: SharpBypassUAC
+  repository: https://github.com/FatRodzianko/SharpBypassUAC
+  ref: 922c33426d2b4ada8c96c81142f56e09b8bb5921
+  solution: SharpBypassUAC/SharpBypassUAC.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpBypassUAC.exe'
+  output: SharpBypassUAC.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpChisel
+  repository: https://github.com/shantanu561993/SharpChisel
+  ref: 8df2bcde337ae29fcf89f4b73936f0e638cf8617
+  solution: SharpChisel/SharpChisel.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpChisel.exe'
+  output: SharpChisel.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpChrome
+  repository: https://github.com/GhostPack/SharpDPAPI
+  ref: 4428263fe85bb1fde1640b6208d11dff6db4fb55
+  solution: SharpChrome/SharpChrome.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpChrome.exe'
+  output: SharpChrome.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpChromium
+  repository: https://github.com/djhohnstein/SharpChromium
+  ref: a16ab4a37f3173795dc88330e4c3de8890509bf9
+  solution: SharpChromium.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpChromium.exe'
+  output: SharpChromium.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpCloud
+  repository: https://github.com/chrismaddalena/SharpCloud
+  ref: 58a3e7a9e95bba4cb7a663a56452510ce80bfa53
+  solution: SharpCloud/SharpCloud.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpCloud.exe'
+  output: SharpCloud.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpCOM
+  repository: https://github.com/rvrsh3ll/SharpCOM
+  ref: b8c2bfa817153c94a99b15e5b5da75b290d55c18
+  solution: SharpCOM/SharpCOM.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpCOM.exe'
+  output: SharpCOM.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpCookieMonster
+  repository: https://github.com/m0rv4i/SharpCookieMonster
+  ref: e458d1c2467c96dc4f5abc76e198676ecae760ee
+  solution: SharpCookieMonster/SharpCookieMonster.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpCookieMonster.exe'
+  output: SharpCookieMonster.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpCrashEventLog
+  repository: https://github.com/slyd0g/SharpCrashEventLog
+  ref: e2fb6a4474ad1a7cf54651d0f9bca20542b3cbd2
+  solution: SharpCrashEventLog/SharpCrashEventLog.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpCrashEventLog.exe'
+  output: SharpCrashEventLog.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpDir
+  repository: https://github.com/jnqpblc/SharpDir
+  ref: f094ae5c1d0d185a57c49613773f325fe2d6e010
+  solution: SharpDir/SharpDir.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpDir.exe'
+  output: SharpDir.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpDoor
+  repository: https://github.com/infosecn1nja/SharpDoor
+  ref: b5a98dd4e3f74cf4653d78175e3e5398995ba27d
+  solution: SharpDoor.cs
+  toolchain: csc
+  restore: false
+  artifacts:
+  - '**/SharpDoor.exe'
+  output: SharpDoor.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+- name: SharpDPAPI
+  repository: https://github.com/GhostPack/SharpDPAPI
+  ref: 4428263fe85bb1fde1640b6208d11dff6db4fb55
+  solution: SharpDPAPI/SharpDPAPI.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpDPAPI.exe'
+  output: SharpDPAPI.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpDump
+  repository: https://github.com/GhostPack/SharpDump
+  ref: 41cfcf9b1abed2da79a93c201cbd38fbbe31684c
+  solution: SharpDump/SharpDump.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpDump.exe'
+  output: SharpDump.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpEDRChecker
+  repository: https://github.com/PwnDexter/SharpEDRChecker
+  ref: 393d8968b5c59d956c3dc84ac1edd2f44600b77a
+  solution: SharpEDRChecker/SharpEDRChecker.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpEDRChecker.exe'
+  output: SharpEDRChecker.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharPersist
+  repository: https://github.com/mandiant/SharPersist
+  ref: 01fb8bb22cdea29f6d0dce2fd28698f4edfffdb9
+  solution: SharPersist/SharPersist.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharPersist.exe'
+  output: SharPersist.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpExec
+  repository: https://github.com/anthemtotheego/SharpExec
+  ref: 852384499de1ab7b56ee93203b31638138a1d313
+  solution: SharpExec/SharpExec.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpExec.exe'
+  output: SharpExec.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpFiles
+  repository: https://github.com/fullmetalcache/SharpFiles
+  ref: 9fb00b8c36f080bd5656f048f19bf14134234702
+  solution: sharpfiles.cs
+  toolchain: csc
+  restore: false
+  artifacts:
+  - '**/sharpfiles.exe'
+  output: sharpfiles.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+- name: SharpFinder
+  repository: https://github.com/s0lst1c3/SharpFinder
+  ref: e33caed1d9ea9871673050d96e04422ebedbf5ee
+  solution: SharpFinder/SharpFinder.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpFinder.exe'
+  output: SharpFinder.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpGPOAbuse
+  repository: https://github.com/FSecureLABS/SharpGPOAbuse
+  ref: d099eb9bc79059a2bfd25a30802bb73cf913d52f
+  solution: SharpGPOAbuse/SharpGPOAbuse.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpGPOAbuse.exe'
+  output: SharpGPOAbuse.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpHandler
+  repository: https://github.com/jfmaes/SharpHandler
+  ref: 39d1f0becdb98afbdd3b26a94f0d01cc945c9fc6
+  solution: Dinvoke-version/SharpHandler.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpHandler.exe'
+  output: SharpHandler.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpHose
+  repository: https://github.com/ustayready/SharpHose
+  ref: b579c202a4ab0eea190555206f90dd148bb097dc
+  solution: SharpHose/SharpHose.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpHose.exe'
+  output: SharpHose.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpHound
+  repository: https://github.com/SpecterOps/SharpHound
+  ref: 3a227dd49008416508e4aabf3a489a5c53cac940
+  solution: Sharphound.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpHound.exe'
+  output: SharpHound.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7.2
+    platform: Any CPU
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+- name: SharpKatz
+  repository: https://github.com/b4rtik/SharpKatz
+  ref: 87e8e6661999d19bbcae3c0623f78dc2a1a9b45f
+  solution: SharpKatz/SharpKatz.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpKatz.exe'
+  output: SharpKatz.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpLAPS
+  repository: https://github.com/swisskyrepo/SharpLAPS
+  ref: 41e468fce15c025bc4368bdf0d41e137f8f9cd10
+  solution: SharpLAPS/SharpLAPS.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpLAPS.exe'
+  output: SharpLAPS.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpMapExec
+  repository: https://github.com/cube0x0/SharpMapExec
+  ref: 465a8eedd4e94455b21c76d3d904a6090dcd48fd
+  solution: SharpMapExec/SharpMapExec.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpMapExec.exe'
+  output: SharpMapExec.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpMiniDump
+  repository: https://github.com/b4rtik/SharpMiniDump
+  ref: 7129fe8411b75acfe5ecea9fb48ee6767ff6ed4a
+  solution: SharpMiniDump/SharpMiniDump.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpMiniDump.exe'
+  output: SharpMiniDump.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpMove
+  repository: https://github.com/0xthirteen/SharpMove
+  ref: eaee0a53cdec26991dfd5e5251e8fa23d426bd57
+  solution: SharpMove/SharpMove/SharpMove.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpMove.exe'
+  output: SharpMove.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpNamedPipePTH
+  repository: https://github.com/S3cur3Th1sSh1t/SharpNamedPipePTH
+  ref: 6ab648a47619983e242918903435de8c7393e131
+  solution: SharpNamedPipePTH/SharpNamedPipePTH.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpNamedPipePTH.exe'
+  output: SharpNamedPipePTH.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpNoPSExec
+  repository: https://github.com/juliourena/SharpNoPSExec
+  ref: a4c334ece55e37d1776ee72207ed18ce30b67e35
+  solution: SharpNoPSExec/SharpNoPSExec.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpNoPSExec.exe'
+  output: SharpNoPSExec.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpPrinter
+  repository: https://github.com/rvrsh3ll/SharpPrinter
+  ref: c524e44c05f45ab020a553bc2ffa003fc1a97928
+  solution: SharpPrinter/SharpPrinter.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpPrinter.exe'
+  output: SharpPrinter.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpRDP
+  repository: https://github.com/0xthirteen/SharpRDP
+  ref: 0a2de235e46538b738ad518587c189a8e46e4413
+  solution: SharpRDP/SharpRDP/SharpRDP.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpRDP.exe'
+  output: SharpRDP.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpReg
+  repository: https://github.com/jnqpblc/SharpReg
+  ref: 1d6f8a3b6d6a2b0da74592e747f89ebbe628ebbc
+  solution: SharpReg/SharpReg.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpReg.exe'
+  output: SharpReg.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSCCM
+  repository: https://github.com/Mayyhem/SharpSCCM
+  ref: d985c6931ee4901091ee98a7c1d80faf1b3d88a2
+  solution: SharpSCCM.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSCCM.exe'
+  output: SharpSCCM.exe
+  targets:
+  - framework: v4.7.2
+    platform: Any CPU
+  - framework: v4.7.2
+    platform: x64
+  - framework: v4.7.2
+    platform: x86
+- name: SharpSCOM
+  repository: https://github.com/breakfix/SharpSCOM
+  ref: a1296030c815d91a0d0a062310b81315a8fc3af3
+  solution: SharpSCOM/SharpSCOM.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSCOM.exe'
+  output: SharpSCOM.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSearch
+  repository: https://github.com/djhohnstein/SharpSearch
+  ref: d72a254aecfb0a0e36971478c7e7df395bfacb7c
+  solution: SharpSearch.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSearch.exe'
+  output: SharpSearch.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSecDump
+  repository: https://github.com/G0ldenGunSec/SharpSecDump
+  ref: ef2463688e405fad0fabb001b3d8869db51da0e0
+  solution: SharpSecDump/SharpSecDump.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSecDump.exe'
+  output: SharpSecDump.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSharesLegacy
+  repository: https://github.com/fullmetalcache/SharpFiles
+  ref: 9fb00b8c36f080bd5656f048f19bf14134234702
+  solution: sharpshares.cs
+  toolchain: csc
+  restore: false
+  artifacts:
+  - '**/sharpshares.exe'
+  output: sharpshares.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.5
+    platform: Any CPU
+- name: SharpShares
+  repository: https://github.com/mitchmoser/SharpShares
+  ref: cd42cdad83256797d56e30fc936e87c6f142acb7
+  solution: SharpShares/SharpShares.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpShares.exe'
+  output: SharpShares.exe
+  targets:
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSniper
+  repository: https://github.com/HunnicCyber/SharpSniper
+  ref: 79aaf1427e86922dd80f3d1f99e4bf0c2ed05132
+  solution: SharpSniper.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSniper.exe'
+  output: SharpSniper.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSphere
+  repository: https://github.com/JamesCooteUK/SharpSphere
+  ref: 9678dc63bfccf31d910cc37a0bb9526d8551d082
+  solution: SharpSphere/SharpSphere.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSphere.exe'
+  output: SharpSphere.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSpray
+  repository: https://github.com/jnqpblc/SharpSpray
+  ref: d06304995d67dccae7c6c2ce147771626093ac99
+  solution: SharpSpray/SharpSpray.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSpray.exe'
+  output: SharpSpray.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSQLPwn
+  repository: https://github.com/lefayjey/SharpSQLPwn
+  ref: 94807624e820fc7645ba421ccc479d3957c6b826
+  solution: SharpSQLPwn/SharpSQLPwn.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSQLPwn.exe'
+  output: SharpSQLPwn.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpStay
+  repository: https://github.com/0xthirteen/SharpStay
+  ref: 27c20ad22a018bd966b0e1f4a35b2b7569d4b4e7
+  solution: SharpStay/SharpStay/SharpStay.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpStay.exe'
+  output: SharpStay.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSuccessor
+  repository: https://github.com/logangoins/SharpSuccessor
+  ref: 9c56effcd9fc87e01cc57d56bf97cfc1d91f4d3c
+  solution: SharpSuccessor/SharpSuccessor.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSuccessor.exe'
+  output: SharpSuccessor.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpSvc
+  repository: https://github.com/jnqpblc/SharpSvc
+  ref: 947f2ba5dd1497ed0eb92f4f09d788bc14b2b7e6
+  solution: SharpSvc/SharpSvc.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpSvc.exe'
+  output: SharpSvc.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpTask
+  repository: https://github.com/jnqpblc/SharpTask
+  ref: 35de5bbaffa068247f6233ef3abf7461f048ebfd
+  solution: SharpTask/SharpTask.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpTask.exe'
+  output: SharpTask.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpTokenFinder
+  repository: https://github.com/HuskyHacks/SharpTokenFinder
+  ref: e8e307f8aa03286648cc171255a32d68989fea40
+  solution: SharpTokenFinder/SharpTokenFinder.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpTokenFinder.exe'
+  output: SharpTokenFinder.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpUp
+  repository: https://github.com/GhostPack/SharpUp
+  ref: 8a7579174ed447181835cb82bf2ec0279e9110d0
+  solution: SharpUp/SharpUp.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpUp.exe'
+  output: SharpUp.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpView
+  repository: https://github.com/tevora-threat/SharpView
+  ref: b60456286b41bb055ee7bc2a14d645410cca9b74
+  solution: SharpView/SharpView.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpView.exe'
+  output: SharpView.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpWebServer
+  repository: https://github.com/mgeeky/SharpWebServer
+  ref: 481b77bfcf6d57b17b3acb691ea46954c42a9299
+  solution: SharpWebServer/SharpWebServer.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpWebServer.exe'
+  output: SharpWebServer.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpWifiGrabber
+  repository: https://github.com/r3nhat/SharpWifiGrabber
+  ref: 8e373bd5883e244070a02301560d98202b173430
+  solution: SharpWifiGrabber/SharpWifiGrabber.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpWifiGrabber.exe'
+  output: SharpWifiGrabber.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpWMI
+  repository: https://github.com/GhostPack/SharpWMI
+  ref: 0600f57aeb4733ba6fec585388af2f1ac4483b58
+  solution: SharpWMI/SharpWMI.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpWMI.exe'
+  output: SharpWMI.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpWSUS
+  repository: https://github.com/nettitude/SharpWSUS
+  ref: 53b1a71754ef44118b3756dd9ff9b68fadd97fae
+  solution: SharpWSUS/SharpWSUS.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpWSUS.exe'
+  output: SharpWSUS.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SharpZeroLogon
+  repository: https://github.com/nccgroup/nccfsas
+  ref: 56fd7131c5beb94b60dd04df723adce37d5cba16
+  solution: Tools/SharpZeroLogon/SharpZeroLogon/SharpZeroLogon.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SharpZeroLogon.exe'
+  output: SharpZeroLogon.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Shhmon
+  repository: https://github.com/matterpreter/Shhmon
+  ref: 664f7aa3ee231bede3ad817ce621205971a46d60
+  solution: Shhmon/Shhmon.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Shhmon.exe'
+  output: Shhmon.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Snaffler
+  repository: https://github.com/SnaffCon/Snaffler
+  ref: 50ed78372b2cdf6df5a61cfdf6fd49c0d575331f
+  solution: Snaffler/Snaffler.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Snaffler.exe'
+  output: Snaffler.exe
+  targets:
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SqlClient
+  repository: https://github.com/RedSiege/SqlClient
+  ref: 41de7d99640937a2527a438f5a0c4c2fbde5597d
+  solution: SqlClient.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SqlClient.exe'
+  output: SqlClient.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: StandIn
+  repository: https://github.com/FuzzySecurity/StandIn
+  ref: ff3df906be4f1b8ff04f92f68a877cd7a1bc7f6e
+  solution: StandIn/StandIn/StandIn.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/StandIn.exe'
+  output: StandIn.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: StickyNotesExtract
+  repository: https://github.com/V1V1/SharpScribbles
+  ref: c3b56b05f5f9d72077b4356b5c8ecb8cf17eaeea
+  solution: StickyNotesExtract/StickyNotesExtract/StickyNotesExtract.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/StickyNotesExtract.exe'
+  output: StickyNotesExtract.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: SweetPotato
+  repository: https://github.com/CCob/SweetPotato
+  ref: 288ceb46dbaf336ae3c3bdb410cb42374028e8e9
+  solution: SweetPotato.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/SweetPotato.exe'
+  output: SweetPotato.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: ThunderFox
+  repository: https://github.com/V1V1/SharpScribbles
+  ref: c3b56b05f5f9d72077b4356b5c8ecb8cf17eaeea
+  solution: ThunderFox/ThunderFox/ThunderFox.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/ThunderFox.exe'
+  output: ThunderFox.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: TokenStomp
+  repository: https://github.com/MartinIngesen/TokenStomp
+  ref: 1eb284bf3dc0c1549a87a9b9d39a257d54b39f31
+  solution: TokenStomp/TokenStomp.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/TokenStomp.exe'
+  output: TokenStomp.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: TruffleSnout
+  repository: https://github.com/dsnezhkov/TruffleSnout
+  ref: 7c2f22e246ef704bc96c396f66fa854e9ca742b9
+  solution: TruffleSnout/TruffleSnout.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/TruffleSnout.exe'
+  output: TruffleSnout.exe
+  targets:
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Watson
+  repository: https://github.com/rasta-mouse/Watson
+  ref: ad7895e7e5fe205bf79f5a32181dff4ba136827b
+  solution: Watson/Watson.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Watson.exe'
+  output: Watson.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: Whisker
+  repository: https://github.com/eladshamir/Whisker
+  ref: 9a236c063e37f2d59c1637bdefcae6b4371bf466
+  solution: Whisker/Whisker.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/Whisker.exe'
+  output: Whisker.exe
+  targets:
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86
+- name: winPEAS
+  repository: https://github.com/peass-ng/PEASS-ng
+  ref: 924fd78028136f74eb72e39ceb6bc5cfae93b1e0
+  solution: winPEAS/winPEASexe/winPEAS/winPEAS.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/winPEAS.exe'
+  output: winPEAS.exe
+  targets:
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5.2
+    platform: Any CPU
+  - framework: v4.5.2
+    platform: x64
+  - framework: v4.5.2
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.8
+    platform: x86
+  properties:
+    AllowUnsafeBlocks: 'true'
+- name: WMIReg
+  repository: https://github.com/airzero24/WMIReg
+  ref: d6ceb7eb37028b732883a554b1412050ccc4970a
+  solution: WMIReg/WMIReg.csproj
+  toolchain: msbuild
+  restore: true
+  artifacts:
+  - '**/WMIReg.exe'
+  output: WMIReg.exe
+  targets:
+  - framework: v4.0
+    platform: Any CPU
+  - framework: v4.0
+    platform: x64
+  - framework: v4.0
+    platform: x86
+  - framework: v4.5
+    platform: Any CPU
+  - framework: v4.5
+    platform: x64
+  - framework: v4.5
+    platform: x86
+  - framework: v4.7
+    platform: Any CPU
+  - framework: v4.7
+    platform: x64
+  - framework: v4.7
+    platform: x86

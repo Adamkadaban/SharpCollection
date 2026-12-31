@@ -33,12 +33,15 @@ REPOSITORY_RE = re.compile(
 REF_RE = re.compile(r"[0-9a-fA-F]{40}")
 # Excludes ';', '%', '$' and '=', which MSBuild interprets in property values.
 PROPERTY_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]*")
-PATH_SEGMENT_RE = re.compile(r"[A-Za-z0-9 ._+()-]+")
-GLOB_SEGMENT_RE = re.compile(r"[A-Za-z0-9 ._+()*?-]+")
+PATH_SEGMENT_RE = re.compile(r"[A-Za-z0-9 ._+()#-]+")
+GLOB_SEGMENT_RE = re.compile(r"[A-Za-z0-9 ._+()#*?-]+")
 
-TOOLCHAINS = ("msbuild", "dotnet")
+TOOLCHAINS = ("msbuild", "dotnet", "csc")
 REQUIRED_FIELDS = ("name", "repository", "ref", "solution", "artifacts")
-OPTIONAL_FIELDS = ("configuration", "platform", "restore", "toolchain")
+OPTIONAL_FIELDS = (
+    "configuration", "platform", "restore", "toolchain", "targets", "enabled", "note",
+    "output", "aliases", "properties",
+)
 
 # Targeting packs that current Visual Studio releases no longer ship, keyed by
 # TargetFrameworkVersion: NuGet package ID and SHA-256 of its .nupkg.
@@ -51,6 +54,30 @@ REFERENCE_PACKAGES = {
     "v4.0": (
         "microsoft.netframework.referenceassemblies.net40",
         "54d6e20a1b61caf79395d6d71d091265e81f5a5705ac4ae52af45ca143c3c694",
+    ),
+    "v4.5": (
+        "microsoft.netframework.referenceassemblies.net45",
+        "23a9f94ea3e2cb88cd8341af75b811c6fb5cb82516fc696e95ed4620279128e3",
+    ),
+    "v4.5.2": (
+        "microsoft.netframework.referenceassemblies.net452",
+        "4533ee146f03ee09f020d12812d02a9959b8a135bc2b867ceefd68e030de2cc2",
+    ),
+    "v4.6.1": (
+        "microsoft.netframework.referenceassemblies.net461",
+        "bd52289e5fb8765090bb189b399a06477a350c0863018a455b5e5d9e45298cc9",
+    ),
+    "v4.7": (
+        "microsoft.netframework.referenceassemblies.net47",
+        "b1e7f2ea457ee84fdacaa67d0b37445b31606e4f75c8939a57bf4a6836001d45",
+    ),
+    "v4.7.2": (
+        "microsoft.netframework.referenceassemblies.net472",
+        "ffa0a5570a39f911399164d0581ffddef99b5e3dfbaa5f220e5ce22969bcf57c",
+    ),
+    "v4.8": (
+        "microsoft.netframework.referenceassemblies.net48",
+        "8a7e348538e7eb91351696911689f49e3d4f63f8bab517432bbe159b8b1104a2",
     ),
 }
 REFERENCE_PACKAGE_URL = "https://api.nuget.org/v3-flatcontainer/{id}/{version}/{id}.{version}.nupkg"
@@ -74,6 +101,24 @@ class ConfigError(BuildError):
 
 
 @dataclass(frozen=True)
+class Target:
+    framework: str
+    platform: str = "Any CPU"
+    artifacts: tuple[str, ...] | None = None
+    output: str | None = None
+
+    @property
+    def folder(self) -> str:
+        version = self.framework.removeprefix("v").split(".")
+        major, minor = int(version[0]), int(version[1])
+        group = f"{major}.{minor}"
+        if major == 4 and minor >= 6:
+            group = "4.7"
+        platform = "Any" if self.platform.lower() == "any cpu" else self.platform
+        return f"NetFramework_{group}_{platform}"
+
+
+@dataclass(frozen=True)
 class Tool:
     name: str
     repository: str
@@ -84,6 +129,12 @@ class Tool:
     platform: str = "Any CPU"
     restore: bool = True
     toolchain: str = "msbuild"
+    targets: tuple[Target, ...] = ()
+    enabled: bool = True
+    note: str = ""
+    output: str | None = None
+    aliases: tuple[str, ...] = ()
+    properties: tuple[tuple[str, str], ...] = ()
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -141,8 +192,8 @@ def _relative_path(value: Any, *, glob: bool = False) -> str:
 
 def _solution(value: Any) -> str:
     path = _relative_path(value)
-    if not path.lower().endswith((".sln", ".csproj")):
-        raise ConfigError(f"must name a .sln or .csproj file, got {value!r}")
+    if not path.lower().endswith((".sln", ".slnx", ".csproj", ".cs")):
+        raise ConfigError(f"must name a .sln, .csproj or .cs file, got {value!r}")
     return path
 
 
@@ -168,6 +219,74 @@ def _property(value: Any) -> str:
     return _match(PROPERTY_RE, value, "letters, digits, spaces, '.', '_' or '-'")
 
 
+def _framework(value: Any) -> str:
+    return _match(re.compile(r"v[0-9]+(?:\.[0-9]+){1,2}"), value, "a framework such as v4.7.2")
+
+
+def _platform(value: Any) -> str:
+    if value not in ("Any CPU", "x64", "x86"):
+        raise ConfigError(f"must be 'Any CPU', 'x64' or 'x86', got {value!r}")
+    return value
+
+
+def _output(value: Any) -> str:
+    path = _relative_path(value)
+    if "/" in path or not path.lower().endswith((".exe", ".dll")):
+        raise ConfigError(f"must name an .exe or .dll basename, got {value!r}")
+    return path
+
+
+def _targets(value: Any) -> tuple[Target, ...]:
+    if not isinstance(value, list) or not value:
+        raise ConfigError("targets must be a non-empty list")
+    targets = []
+    for index, entry in enumerate(value):
+        if not isinstance(entry, dict):
+            raise ConfigError(f"targets[{index}] must be a mapping")
+        allowed = {"framework", "platform", "artifacts", "output"}
+        if extra := entry.keys() - allowed:
+            raise ConfigError(f"targets[{index}]: unknown field {sorted(extra)!r}")
+        if "framework" not in entry:
+            raise ConfigError(f"targets[{index}]: missing framework")
+        target = Target(
+            _framework(entry["framework"]),
+            _platform(entry.get("platform", "Any CPU")),
+            _artifacts(entry["artifacts"]) if "artifacts" in entry else None,
+            _output(entry["output"]) if "output" in entry else None,
+        )
+        if target.folder in {item.folder for item in targets}:
+            raise ConfigError(f"targets[{index}]: duplicate output folder {target.folder}")
+        targets.append(target)
+    return tuple(targets)
+
+
+def _aliases(value: Any) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise ConfigError("aliases must be a list")
+    aliases = tuple(_output(item) for item in value)
+    if len({item.lower() for item in aliases}) != len(aliases):
+        raise ConfigError("aliases must not repeat a name")
+    return aliases
+
+
+def _properties(value: Any) -> tuple[tuple[str, str], ...]:
+    if not isinstance(value, dict):
+        raise ConfigError("properties must be a mapping")
+    result = []
+    for key, item in value.items():
+        name = _match(re.compile(r"[A-Za-z][A-Za-z0-9_]*"), key, "an MSBuild property name")
+        if name in {"OutDir", "OutputPath", "TargetFrameworkRootPath", "Platform", "Configuration"}:
+            raise ConfigError(f"property {name!r} is managed by the builder")
+        result.append((name, _property(item)))
+    return tuple(sorted(result))
+
+
+def _note(value: Any) -> str:
+    if not isinstance(value, str):
+        raise ConfigError("note must be a string")
+    return value
+
+
 VALIDATORS = {
     "name": lambda value: _match(NAME_RE, value, "a name matching [A-Za-z0-9][A-Za-z0-9_-]*"),
     "repository": _repository,
@@ -175,9 +294,15 @@ VALIDATORS = {
     "solution": _solution,
     "artifacts": _artifacts,
     "configuration": _property,
-    "platform": _property,
+    "platform": _platform,
     "restore": _restore,
     "toolchain": _toolchain,
+    "targets": _targets,
+    "enabled": _restore,
+    "note": _note,
+    "output": _output,
+    "aliases": _aliases,
+    "properties": _properties,
 }
 
 
@@ -192,6 +317,8 @@ def _parse_tool(entry: Any, label: str, errors: list[str]) -> Tool | None:
     for field in REQUIRED_FIELDS:
         if field not in entry:
             errors.append(f"{label}: missing required field {field!r}")
+    if entry.get("toolchain") == "csc" and not str(entry.get("solution", "")).lower().endswith(".cs"):
+        errors.append(f"{label}.solution: csc requires a .cs source file")
     values = {}
     for field in REQUIRED_FIELDS + OPTIONAL_FIELDS:
         if field in entry:
@@ -244,7 +371,9 @@ def load_config(path: Path) -> list[Tool]:
 
 
 def matrix_json(tools: list[Tool]) -> str:
-    return json.dumps({"include": [{"name": tool.name} for tool in tools]}, separators=(",", ":"))
+    return json.dumps(
+        {"include": [{"name": tool.name} for tool in tools if tool.enabled]}, separators=(",", ":")
+    )
 
 
 def child_env() -> dict[str, str]:
@@ -265,6 +394,12 @@ def git_env() -> dict[str, str]:
 
 def find_program(name: str) -> str:
     program = shutil.which(name)
+    if program is None and name == "csc" and os.name == "nt":
+        windows = Path(os.environ.get("WINDIR", r"C:\Windows"))
+        for framework in ("Framework64", "Framework"):
+            candidate = windows / "Microsoft.NET" / framework / "v4.0.30319" / "csc.exe"
+            if candidate.is_file():
+                return str(candidate)
     if program is None:
         raise BuildError(f"{name!r} was not found on PATH")
     return program
@@ -378,14 +513,21 @@ def install_reference_assemblies(framework: str, root: Path) -> None:
             raise BuildError(f"{url}: missing {required} for {framework}")
 
 
-def reference_properties(solution: Path, checkout: Path, root: Path) -> list[str]:
+def reference_properties(
+    solution: Path, checkout: Path, root: Path, frameworks: set[str] | None = None
+) -> list[str]:
     """Return MSBuild properties selecting packaged reference assemblies, if any are needed."""
-    frameworks = target_frameworks(solution, checkout)
-    packaged = sorted(frameworks & REFERENCE_PACKAGES.keys())
+    explicit = frameworks is not None
+    if frameworks is None:
+        frameworks = target_frameworks(solution, checkout)
+    available = set(REFERENCE_PACKAGES) if explicit else {"v3.5", "v4.0"}
+    packaged = sorted(frameworks & available)
     if not packaged:
+        if explicit and frameworks:
+            raise BuildError(f"no pinned reference assembly package for {', '.join(sorted(frameworks))}")
         return []
     # The root path is global, so it would hide installed packs from the other projects.
-    if unsupported := sorted(frameworks - REFERENCE_PACKAGES.keys()):
+    if unsupported := sorted(frameworks - available):
         raise BuildError(
             f"{solution.name} mixes {', '.join(packaged)} with {', '.join(unsupported)}, "
             "which has no pinned reference assembly package"
@@ -400,10 +542,35 @@ def reference_properties(solution: Path, checkout: Path, root: Path) -> list[str
     return properties
 
 
-def build_command(
-    tool: Tool, solution: Path, program: str, properties: Sequence[str] = ()
+def csc_command(
+    tool: Tool, target: Target, solution: Path, program: str, outdir: Path, references: Path
 ) -> list[str]:
-    platform = tool.platform
+    framework = target.framework
+    if framework not in REFERENCE_PACKAGES:
+        raise BuildError(f"no pinned compiler reference assembly for {framework}")
+    directory = references / REFERENCE_PACKAGE_ROOT / ".NETFramework" / framework
+    libs = sorted(directory.glob("*.dll"))
+    selected = [
+        path for path in libs
+        if path.name.lower() in {"mscorlib.dll", "microsoft.csharp.dll", "netstandard.dll"}
+        or path.name.lower().startswith("system")
+    ]
+    if not any(path.name.lower() == "mscorlib.dll" for path in selected):
+        raise BuildError(f"{framework}: compiler reference assemblies are missing mscorlib.dll")
+    platform = "anycpu" if target.platform == "Any CPU" else target.platform
+    output = target.output or tool.output or f"{solution.stem}.exe"
+    return [
+        program, "/nologo", "/target:exe", "/utf8output", "/warn:0", "/nostdlib+",
+        f"/platform:{platform}", f"/out:{outdir / output}",
+        *(f"/reference:{path}" for path in selected), str(solution),
+    ]
+
+
+def build_command(
+    tool: Tool, solution: Path, program: str, properties: Sequence[str] = (),
+    target: Target | None = None,
+) -> list[str]:
+    platform = target.platform if target else tool.platform
     # Solutions call it "Any CPU"; project conditions compare against "AnyCPU".
     if solution.suffix.lower() == ".csproj" and platform.lower() == "any cpu":
         platform = "AnyCPU"
@@ -416,11 +583,16 @@ def build_command(
         if tool.toolchain == "msbuild":
             # Without this, /restore silently ignores packages.config projects.
             command.append("/p:RestorePackagesConfig=true")
+    explicit = [f"/p:{key}={value}" for key, value in tool.properties]
+    if target:
+        explicit.append(f"/p:TargetFrameworkVersion={target.framework}")
+        explicit.append(f"/p:PlatformTarget={'AnyCPU' if platform == 'Any CPU' else platform}")
     return [
         *command,
         "/t:Build",
         f"/p:Configuration={tool.configuration}",
         f"/p:Platform={platform}",
+        *explicit,
         *properties,
         "/m",
         # Lingering worker nodes would lock the temporary checkout on Windows.
@@ -428,16 +600,34 @@ def build_command(
     ]
 
 
-def collect_artifacts(tool: Tool, checkout: Path) -> list[Path]:
+def collect_artifacts(tool: Tool, checkout: Path, preferred: Path | None = None,
+                      patterns: tuple[str, ...] | None = None, strict: bool = False) -> list[Path]:
     """Return the files matched by the artifact globs, sorted by checkout-relative path."""
     found = set()
-    for pattern in tool.artifacts:
-        matches = [
-            path
-            for path in checkout.glob(pattern)
-            if path.is_file() and ".git" not in path.relative_to(checkout).parts
-        ]
+    for pattern in patterns or tool.artifacts:
+        matches = []
+        for root in (preferred, checkout) if preferred else (checkout,):
+            if strict and root == checkout and preferred is not None:
+                continue
+            matches = [
+                path
+                for path in root.glob(pattern)
+                if path.is_file() and ".git" not in path.relative_to(checkout).parts
+            ]
+            if matches:
+                break
         if not matches:
+            if preferred is not None and strict and tool.output:
+                extension = Path(tool.output).suffix
+                candidates = [
+                    path for path in preferred.rglob(f"*{extension}")
+                    if path.is_file() and path.name.lower() == tool.output.lower()
+                ]
+                if candidates:
+                    return candidates
+                candidates = [path for path in preferred.rglob(f"*{extension}") if path.is_file()]
+                if len(candidates) == 1:
+                    return candidates
             raise BuildError(f"{tool.name}: artifact glob {pattern!r} matched no files")
         found.update(matches)
 
@@ -460,26 +650,37 @@ def sha256_file(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def write_output(tool: Tool, checkout: Path, sources: list[Path], destination: Path) -> None:
+def write_output(tool: Tool, checkout: Path, sources: list[Path], destination: Path,
+                 target: Target | None = None) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     records = []
+    output_name = target.output if target and target.output else tool.output
     for source in sources:
-        target = destination / source.name
-        shutil.copyfile(source, target)
-        records.append(
-            {
-                "name": source.name,
-                "source": source.relative_to(checkout).as_posix(),
-                "size": target.stat().st_size,
-                "sha256": sha256_file(target),
-            }
-        )
+        name = output_name if output_name and len(sources) == 1 else source.name
+        if output_name and len(sources) != 1 and source.name.lower() != output_name.lower():
+            raise BuildError(f"{tool.name}: output rename requires exactly one matching artifact")
+        names = [name, *tool.aliases] if len(sources) == 1 else [name]
+        for alias in names:
+            if alias.lower() in {record["name"].lower() for record in records}:
+                raise BuildError(f"{tool.name}: duplicate output name {alias!r}")
+            output = destination / alias
+            shutil.copyfile(source, output)
+            records.append(
+                {
+                    "name": alias,
+                    "source": source.relative_to(checkout).as_posix(),
+                    "size": output.stat().st_size,
+                    "sha256": sha256_file(output),
+                }
+            )
     manifest = {
         "tool": tool.name,
         "repository": tool.repository,
         "ref": tool.ref,
         "artifacts": records,
     }
+    if target:
+        manifest["target"] = {"framework": target.framework, "platform": target.platform, "folder": target.folder}
     # Fixed newlines keep the output identical across platforms and usable by sha256sum -c.
     (destination / MANIFEST_NAME).write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
@@ -496,6 +697,8 @@ def build_tool(tool: Tool, output: Path) -> Path:
     destination = output.resolve() / tool.name
     if destination.exists() and (not destination.is_dir() or any(destination.iterdir())):
         raise BuildError(f"output {destination} already exists and is not an empty directory")
+    if not tool.enabled:
+        raise BuildError(f"{tool.name}: disabled: {tool.note or 'no reason provided'}")
     git = find_program("git")
     program = find_program(tool.toolchain)
 
@@ -507,9 +710,50 @@ def build_tool(tool: Tool, output: Path) -> Path:
         solution = checkout / tool.solution
         if not solution.is_file() or not _inside(solution, checkout):
             raise BuildError(f"{tool.name}: solution {tool.solution!r} not found in the checkout")
-        properties = reference_properties(solution, checkout, checkout.parent / "references")
-        run(build_command(tool, solution, program, properties), cwd=checkout, env=child_env())
-        write_output(tool, checkout, collect_artifacts(tool, checkout), destination)
+        references = checkout.parent / "references"
+        if not tool.targets:
+            properties = reference_properties(solution, checkout, references) if tool.toolchain != "csc" else []
+            if tool.toolchain == "csc":
+                target = Target("v4.0", tool.platform)
+                reference_properties(solution, checkout, references, {target.framework})
+                output_root = checkout / ".sharpcollection-output"
+                output_root.mkdir()
+                run(csc_command(tool, target, solution, program, output_root, references), cwd=checkout, env=child_env())
+                write_output(tool, checkout, collect_artifacts(tool, checkout, output_root, strict=True), destination)
+            else:
+                run(build_command(tool, solution, program, properties), cwd=checkout, env=child_env())
+                write_output(tool, checkout, collect_artifacts(tool, checkout), destination)
+            return destination
+        frameworks = {target.framework for target in tool.targets}
+        properties = reference_properties(solution, checkout, references, frameworks)
+        records = []
+        for target in tool.targets:
+            output_root = checkout / ".sharpcollection-output" / target.folder
+            output_root.mkdir(parents=True, exist_ok=True)
+            if tool.toolchain == "csc":
+                command = csc_command(tool, target, solution, program, output_root, references)
+            else:
+                command = build_command(tool, solution, program, [
+                    *properties, f"/p:OutDir={output_root}{os.sep}",
+                ], target)
+            run(command, cwd=checkout, env=child_env())
+            sources = collect_artifacts(tool, checkout, output_root, target.artifacts, strict=True)
+            variant = destination / target.folder
+            write_output(tool, checkout, sources, variant, target)
+            manifest = json.loads((variant / MANIFEST_NAME).read_text(encoding="utf-8"))
+            records.extend({
+                **record, "folder": target.folder,
+                "framework": target.framework, "platform": target.platform,
+            } for record in manifest["artifacts"])
+            (variant / MANIFEST_NAME).unlink()
+            (variant / CHECKSUMS_NAME).unlink()
+        destination.mkdir(parents=True, exist_ok=True)
+        manifest = {"tool": tool.name, "repository": tool.repository, "ref": tool.ref, "artifacts": records}
+        (destination / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        (destination / CHECKSUMS_NAME).write_text(
+            "".join(f"{r['sha256']}  {r['folder']}/{r['name']}\n" for r in records),
+            encoding="utf-8",
+        )
     return destination
 
 

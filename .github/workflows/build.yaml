@@ -6,10 +6,22 @@ on:
       - main
       - "feat/**"
   pull_request:
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Commit the built binaries to main (main only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+# A newer push replaces the older run; scheduled and manual runs are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["push", "pull_request"]'), github.event_name) && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 env:
   UV_PYTHON: "3.12"
@@ -24,7 +36,14 @@ jobs:
       contents: read
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      inputs-hash: ${{ steps.inputs.outputs.hash }}
     steps:
+      - name: Reject publishing from other branches
+        if: inputs.publish && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::publish=true is only allowed on main"
+          exit 1
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +62,9 @@ jobs:
       - name: Validate configuration
         run: uv run --no-project --with-requirements requirements.txt python scripts/build.py validate
 
+      - name: Check generated README
+        run: uv run --no-project --with-requirements requirements.txt python scripts/publish.py --readme-only --check --repository .
+
       - name: Run tests
         run: uv run --no-project --with-requirements requirements.txt python -m unittest discover -s tests
 
@@ -51,6 +73,12 @@ jobs:
         run: |
           matrix="$(uv run --no-project --with-requirements requirements.txt python scripts/build.py matrix)"
           echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+
+      - name: Record build inputs
+        id: inputs
+        env:
+          HASH: ${{ hashFiles('config.yaml', 'requirements.txt', 'scripts/*.py') }}
+        run: echo "hash=${HASH}" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.name }}
@@ -93,3 +121,126 @@ jobs:
           name: ${{ matrix.name }}
           path: artifacts/
           if-no-files-found: error
+
+  # Separate from the build job so that upstream code never runs with an OIDC token.
+  attest:
+    name: Attest ${{ matrix.name }}
+    needs: [validate, build]
+    if: contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # Request the Sigstore signing certificate.
+      attestations: write # Store the attestation.
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.validate.outputs.matrix) }}
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: downloaded
+
+      # Variants share file names, so the subjects are named by their full path.
+      - name: List subjects
+        shell: bash
+        working-directory: downloaded
+        run: |
+          find . -type f \( -iname '*.exe' -o -iname '*.dll' \) -printf '%P\0' | sort -z | xargs -0 -r sha256sum > ../subjects.sha256
+          test -s ../subjects.sha256
+          cat ../subjects.sha256
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: subjects.sha256
+
+      - name: Explain attestation failure
+        if: failure() && steps.attest.outcome == 'failure'
+        run: |
+          echo "::error::Attestation failed. Private repositories need GitHub Enterprise Cloud for artifact attestations; public repositories can use them on any plan."
+
+  publish:
+    name: Publish to main
+    needs: [validate, build, attest]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # Push the generated output to main.
+    concurrency:
+      group: publish-main
+      cancel-in-progress: false
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check that main still matches the build
+        env:
+          BUILT: ${{ needs.validate.outputs.inputs-hash }}
+          CURRENT: ${{ hashFiles('config.yaml', 'requirements.txt', 'scripts/*.py') }}
+        run: |
+          if [ "$BUILT" != "$CURRENT" ]; then
+            echo "::error::The config or scripts on main changed after this run started; publish from a newer run"
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      # Every artifact holds a single <tool>/ directory, so merging cannot collide.
+      - name: Download artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: downloaded
+          merge-multiple: true
+
+      - name: Generate output
+        run: uv run --no-project --with-requirements requirements.txt python scripts/publish.py --artifacts downloaded --repository .
+
+      - name: Commit output
+        id: commit
+        run: |
+          rm -rf downloaded
+          git add --all -- README.md 'NetFramework_*'
+          if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            echo "::error::publish.py changed files other than README.md and NetFramework_*"
+            git status --short
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "::notice::The published output is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet \
+            -m "chore: update built binaries" \
+            -m "Built from ${GITHUB_SHA} by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not trigger another workflow run.
+      - name: Push to main
+        if: steps.commit.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git -c credential.helper= -c credential.helper='!gh auth git-credential' \
+            push origin HEAD:refs/heads/main

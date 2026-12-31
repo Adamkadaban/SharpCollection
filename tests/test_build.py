@@ -402,8 +402,9 @@ class BuildToolTests(TempDirTestCase):
             (cwd / self.solution).write_text(solution_text("Example.csproj"), encoding="utf-8")
             (cwd / "Example.csproj").write_bytes(project_xml(self.framework))
         if command[0] == "/tools/msbuild":
-            target = cwd / "Example/bin/Release/Example.exe"
-            target.parent.mkdir(parents=True)
+            outdir = next((arg.removeprefix("/p:OutDir=") for arg in command if arg.startswith("/p:OutDir=")), None)
+            target = (Path(outdir) if outdir else cwd / "Example/bin/Release") / "Example.exe"
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(b"binary")
         stdout = f"{self.head}\n" if "rev-parse" in command else None
         return subprocess.CompletedProcess(command, 0, stdout)
@@ -458,6 +459,21 @@ class BuildToolTests(TempDirTestCase):
         self.assertIn(f"/p:TargetFrameworkRootPath={references}{os.sep}", command)
         self.assertIn("/p:BypassFrameworkInstallChecks=true", command)
         self.assertFalse(references.exists())
+
+    def test_variants_are_built_into_separate_output_folders(self):
+        (tool,) = parse(entry(
+            output="Example.exe",
+            targets=[{"framework": "v4.7", "platform": "Any CPU"},
+                     {"framework": "v4.8", "platform": "x86"}],
+        ))
+        with mock.patch.object(build, "reference_properties", return_value=[]):
+            destination = build.build_tool(tool, self.root / "artifacts")
+        self.assertEqual((destination / "NetFramework_4.7_Any" / "Example.exe").read_bytes(), b"binary")
+        self.assertEqual((destination / "NetFramework_4.7_x86" / "Example.exe").read_bytes(), b"binary")
+        manifest = json.loads((destination / "manifest.json").read_text())
+        self.assertEqual({record["folder"] for record in manifest["artifacts"]},
+                         {"NetFramework_4.7_Any", "NetFramework_4.7_x86"})
+        self.assertEqual(len((destination / "SHA256SUMS").read_text().splitlines()), 2)
 
     def test_failures_stop_before_writing_output(self):
         for attribute, value, message in (
