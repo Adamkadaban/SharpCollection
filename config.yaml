@@ -434,24 +434,30 @@ tools:
   - '**/Inveigh.exe'
   output: Inveigh.exe
   targets:
-  - framework: v4.0
+  - framework: v3.5
     platform: Any CPU
-  - framework: v4.0
+    folder: NetFramework_4.0_Any
+  - framework: v3.5
     platform: x64
-  - framework: v4.0
+    folder: NetFramework_4.0_x64
+  - framework: v3.5
     platform: x86
+    folder: NetFramework_4.0_x86
   - framework: v4.5
     platform: Any CPU
   - framework: v4.5
     platform: x64
   - framework: v4.5
     platform: x86
-  - framework: v4.7
+  - framework: v4.5
     platform: Any CPU
-  - framework: v4.7
+    folder: NetFramework_4.7_Any
+  - framework: v4.5
     platform: x64
-  - framework: v4.7
+    folder: NetFramework_4.7_x64
+  - framework: v4.5
     platform: x86
+    folder: NetFramework_4.7_x86
   note: Flangvik paused this pipeline; rebuilds use the last source commit before the repository moved.
 - name: KrbRelay
   repository: https://github.com/cube0x0/KrbRelay

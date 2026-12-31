@@ -805,10 +805,36 @@ def ensure_references(solution: Path, names: tuple[str, ...], references: Path, 
         element.attrib.get("Include", "").split(",")[0]
         for element in root.iter() if element.tag.rpartition("}")[2] == "Reference"
     }
-    missing = [name for name in names if name not in existing]
-    if not missing:
-        return
+    package_refs = {
+        element.attrib.get("Include", "").split(",")[0]
+        for element in root.iter() if element.tag.rpartition("}")[2] == "PackageReference"
+    }
+    missing = [name for name in names if name not in existing and name not in package_refs]
     directory = references / REFERENCE_PACKAGE_ROOT / ".NETFramework" / framework
+    for name in names:
+        if name not in existing:
+            continue
+        direct = directory / f"{name}.dll"
+        facade = directory / "Facades" / f"{name}.dll"
+        hint = direct if direct.is_file() else facade if facade.is_file() else None
+        if hint is None:
+            continue
+        pattern = re.compile(
+            rf'(<Reference\b[^>]*Include\s*=\s*["\']{re.escape(name)}(?:,[^"\']*)?["\'][^>]*>)(.*?)(</Reference>)',
+            re.IGNORECASE | re.DOTALL,
+        )
+        def replace_hint(match, hint=hint):
+            body = match.group(2)
+            if re.search(r"<HintPath>", body, re.IGNORECASE):
+                body = re.sub(r"(<HintPath>).*?(</HintPath>)",
+                              lambda item, hint=hint: item.group(1) + str(hint) + item.group(2),
+                              body, flags=re.IGNORECASE)
+            else:
+                body += f"<HintPath>{hint}</HintPath>"
+            return match.group(1) + body + match.group(3)
+        text = pattern.sub(replace_hint, text)
+    if not missing and text == solution.read_text(encoding="utf-8-sig", errors="replace"):
+        return
     items = []
     for name in missing:
         direct = directory / f"{name}.dll"
@@ -817,7 +843,8 @@ def ensure_references(solution: Path, names: tuple[str, ...], references: Path, 
         body = f"<HintPath>{hint}</HintPath>" if hint else ""
         items.append(f'<Reference Include="{name}">{body}</Reference>')
     group = "<ItemGroup>" + "".join(items) + "</ItemGroup>"
-    text = re.sub(r"</Project>\s*$", lambda _: group + "</Project>", text, flags=re.IGNORECASE)
+    if items:
+        text = re.sub(r"</Project>\s*$", lambda _: group + "</Project>", text, flags=re.IGNORECASE)
     solution.write_text(text, encoding="utf-8-sig")
 
 
