@@ -10,20 +10,25 @@ tools:
   - '**/ADCollector.exe'
   output: ADCollector.exe
   targets:
-  - framework: v4.0
+  - framework: v4.6.1
     platform: x64
-  - framework: v4.0
+    folder: NetFramework_4.0_x64
+  - framework: v4.6.1
     platform: x86
-  - framework: v4.5
+    folder: NetFramework_4.0_x86
+  - framework: v4.6.1
     platform: x64
-  - framework: v4.5
+    folder: NetFramework_4.5_x64
+  - framework: v4.6.1
     platform: x86
+    folder: NetFramework_4.5_x86
   - framework: v4.7.2
     platform: Any CPU
   - framework: v4.7.2
     platform: x64
   - framework: v4.7.2
     platform: x86
+  note: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
 - name: ADCSPwn
   repository: https://github.com/bats3c/ADCSPwn
   ref: df11f6607316f40f218cab43f36b6c922fb830bc
@@ -46,11 +51,11 @@ tools:
     platform: x64
   - framework: v4.5
     platform: x86
-  - framework: v4.7
+  - framework: v4.7.2
     platform: Any CPU
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x64
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x86
 - name: ADFSDump
   repository: https://github.com/mandiant/ADFSDump
@@ -74,11 +79,11 @@ tools:
     platform: x64
   - framework: v4.5
     platform: x86
-  - framework: v4.7
+  - framework: v4.7.2
     platform: Any CPU
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x64
-  - framework: v4.7
+  - framework: v4.7.2
     platform: x86
 - name: ADSearch
   repository: https://github.com/tomcarver16/ADSearch
@@ -178,18 +183,24 @@ tools:
   - '**/Certify.exe'
   output: Certify.exe
   targets:
-  - framework: v4.0
+  - framework: v4.7.2
     platform: Any CPU
-  - framework: v4.0
+    folder: NetFramework_4.0_Any
+  - framework: v4.7.2
     platform: x64
-  - framework: v4.0
+    folder: NetFramework_4.0_x64
+  - framework: v4.7.2
     platform: x86
-  - framework: v4.5
+    folder: NetFramework_4.0_x86
+  - framework: v4.7.2
     platform: Any CPU
-  - framework: v4.5
+    folder: NetFramework_4.5_Any
+  - framework: v4.7.2
     platform: x64
-  - framework: v4.5
+    folder: NetFramework_4.5_x64
+  - framework: v4.7.2
     platform: x86
+    folder: NetFramework_4.5_x86
   - framework: v4.7.2
     platform: Any CPU
   - framework: v4.7.2
@@ -198,6 +209,7 @@ tools:
     platform: x86
   properties:
     DefineConstants: TRACE
+  note: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
 - name: Crop
   repository: https://github.com/mdsecactivebreach/Farmer
   ref: 1f37598125a92c9edf41295c6c1b7c258143968d
@@ -971,6 +983,8 @@ tools:
   solution: SharpChrome/SharpChrome.csproj
   toolchain: msbuild
   restore: true
+  properties:
+    AllowUnsafeBlocks: 'true'
   artifacts:
   - '**/SharpChrome.exe'
   output: SharpChrome.exe
@@ -1549,12 +1563,15 @@ tools:
   - '**/SharpMapExec.exe'
   output: SharpMapExec.exe
   targets:
-  - framework: v4.0
+  - framework: v4.5
     platform: Any CPU
-  - framework: v4.0
+    folder: NetFramework_4.0_Any
+  - framework: v4.5
     platform: x64
-  - framework: v4.0
+    folder: NetFramework_4.0_x64
+  - framework: v4.5
     platform: x86
+    folder: NetFramework_4.0_x86
   - framework: v4.5
     platform: Any CPU
   - framework: v4.5
@@ -1567,12 +1584,15 @@ tools:
     platform: x64
   - framework: v4.7
     platform: x86
+  note: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
 - name: SharpMiniDump
   repository: https://github.com/b4rtik/SharpMiniDump
   ref: 7129fe8411b75acfe5ecea9fb48ee6767ff6ed4a
   solution: SharpMiniDump/SharpMiniDump.csproj
   toolchain: msbuild
   restore: true
+  properties:
+    AllowUnsafeBlocks: 'true'
   artifacts:
   - '**/SharpMiniDump.exe'
   output: SharpMiniDump.exe
@@ -2321,22 +2341,31 @@ tools:
   - '**/Snaffler.exe'
   output: Snaffler.exe
   targets:
-  - framework: v4.0
+  - framework: v4.5.1
     platform: x64
-  - framework: v4.0
+    folder: NetFramework_4.0_x64
+  - framework: v4.5.1
     platform: x86
-  - framework: v4.5
+    folder: NetFramework_4.0_x86
+  - framework: v4.5.1
     platform: Any CPU
-  - framework: v4.5
+    folder: NetFramework_4.5_Any
+  - framework: v4.5.1
     platform: x64
-  - framework: v4.5
+    folder: NetFramework_4.5_x64
+  - framework: v4.5.1
     platform: x86
-  - framework: v4.7
+    folder: NetFramework_4.5_x86
+  - framework: v4.5.1
     platform: Any CPU
-  - framework: v4.7
+    folder: NetFramework_4.7_Any
+  - framework: v4.5.1
     platform: x64
-  - framework: v4.7
+    folder: NetFramework_4.7_x64
+  - framework: v4.5.1
     platform: x86
+    folder: NetFramework_4.7_x86
+  note: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
 - name: SqlClient
   repository: https://github.com/RedSiege/SqlClient
   ref: 41de7d99640937a2527a438f5a0c4c2fbde5597d
@@ -2431,18 +2460,22 @@ tools:
   - '**/SweetPotato.exe'
   output: SweetPotato.exe
   targets:
-  - framework: v4.5
+  - framework: v4.6.1
     platform: Any CPU
-  - framework: v4.5
+    folder: NetFramework_4.5_Any
+  - framework: v4.6.1
     platform: x64
-  - framework: v4.5
+    folder: NetFramework_4.5_x64
+  - framework: v4.6.1
     platform: x86
+    folder: NetFramework_4.5_x86
   - framework: v4.7
     platform: Any CPU
   - framework: v4.7
     platform: x64
   - framework: v4.7
     platform: x86
+  note: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
 - name: ThunderFox
   repository: https://github.com/V1V1/SharpScribbles
   ref: c3b56b05f5f9d72077b4356b5c8ecb8cf17eaeea
@@ -2575,16 +2608,21 @@ tools:
   - '**/winPEAS.exe'
   output: winPEAS.exe
   targets:
-  - framework: v4.0
+  - framework: v4.7
     platform: x64
-  - framework: v4.0
+    folder: NetFramework_4.0_x64
+  - framework: v4.7
     platform: x86
-  - framework: v4.5.2
+    folder: NetFramework_4.0_x86
+  - framework: v4.7
     platform: Any CPU
-  - framework: v4.5.2
+    folder: NetFramework_4.5_Any
+  - framework: v4.7
     platform: x64
-  - framework: v4.5.2
+    folder: NetFramework_4.5_x64
+  - framework: v4.7
     platform: x86
+    folder: NetFramework_4.5_x86
   - framework: v4.7
     platform: Any CPU
   - framework: v4.7
@@ -2593,6 +2631,7 @@ tools:
     platform: x86
   properties:
     AllowUnsafeBlocks: 'true'
+  note: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
 - name: WMIReg
   repository: https://github.com/airzero24/WMIReg
   ref: d6ceb7eb37028b732883a554b1412050ccc4970a

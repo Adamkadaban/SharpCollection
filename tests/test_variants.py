@@ -82,6 +82,51 @@ class VariantTests(unittest.TestCase):
         self.assertEqual(current.targets[0].ref, "b" * 40)
         self.assertEqual(current.targets[0].folder, "NetFramework_4.5_Any")
 
+    def test_framework_override_edits_only_the_main_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary) / "Example.csproj"
+            project.write_text("<Project><TargetFrameworkVersion>v4.0</TargetFrameworkVersion></Project>")
+            self.assertTrue(build.set_project_framework(project, "v4.7"))
+            self.assertIn("<TargetFrameworkVersion>v4.7</TargetFrameworkVersion>", project.read_text())
+
+    def test_clones_anycpu_configuration_for_platform_specific_builds(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary) / "Example.csproj"
+            project.write_text(
+                '<Project><TargetFrameworkVersion>v4.0</TargetFrameworkVersion>'
+                '<PropertyGroup Condition="\'$(Configuration)|$(Platform)\' == \'Release|AnyCPU\'">'
+                '<DefineConstants>FEATURE</DefineConstants></PropertyGroup></Project>'
+            )
+            self.assertTrue(build.set_project_framework(project, "v4.7", "x64"))
+            self.assertTrue(build.set_project_framework(project, "v4.7", "x86"))
+            text = project.read_text()
+            self.assertIn("Release|AnyCPU", text)
+            self.assertIn("Release|x64", text)
+            self.assertIn("Release|x86", text)
+            self.assertEqual(text.count("<DefineConstants>FEATURE</DefineConstants>"), 3)
+
+    def test_generates_packages_config_from_project_hints(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary) / "Example.csproj"
+            project.write_text(
+                '<Project><TargetFrameworkVersion>v4.0</TargetFrameworkVersion>'
+                '<HintPath>..\\packages\\TaskScheduler.2.8.11\\lib\\net40\\Microsoft.Win32.TaskScheduler.dll</HintPath>'
+                '<Import Project="..\\packages\\Fody.4.2.1\\build\\Fody.targets" /></Project>'
+            )
+            build.ensure_packages_config(project)
+            manifest = (project.parent / "packages.config").read_text()
+            self.assertIn('id="TaskScheduler" version="2.8.11"', manifest)
+            self.assertIn('id="Fody" version="4.2.1"', manifest)
+
+    def test_prefers_merged_output_when_both_names_exist(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "ILMerge").mkdir()
+            (root / "Example.exe").touch()
+            (root / "ILMerge" / "Example.exe").touch()
+            result = build.collect_artifacts(tool(output="Example.exe"), root, root, strict=True)
+            self.assertEqual(result, [root / "ILMerge" / "Example.exe"])
+
 
 if __name__ == "__main__":
     unittest.main()

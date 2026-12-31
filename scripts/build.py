@@ -59,6 +59,10 @@ REFERENCE_PACKAGES = {
         "microsoft.netframework.referenceassemblies.net45",
         "23a9f94ea3e2cb88cd8341af75b811c6fb5cb82516fc696e95ed4620279128e3",
     ),
+    "v4.5.1": (
+        "microsoft.netframework.referenceassemblies.net451",
+        "770b33dfa64dc430c9d9ba4e1438b920dee905f7ea60791147d70689f68692d3",
+    ),
     "v4.5.2": (
         "microsoft.netframework.referenceassemblies.net452",
         "4533ee146f03ee09f020d12812d02a9959b8a135bc2b867ceefd68e030de2cc2",
@@ -109,9 +113,12 @@ class Target:
     repository: str | None = None
     ref: str | None = None
     solution: str | None = None
+    output_folder: str | None = None
 
     @property
     def folder(self) -> str:
+        if self.output_folder:
+            return self.output_folder
         version = self.framework.removeprefix("v").split(".")
         major, minor = int(version[0]), int(version[1])
         group = f"{major}.{minor}"
@@ -246,7 +253,7 @@ def _targets(value: Any) -> tuple[Target, ...]:
     for index, entry in enumerate(value):
         if not isinstance(entry, dict):
             raise ConfigError(f"targets[{index}] must be a mapping")
-        allowed = {"framework", "platform", "artifacts", "output", "repository", "ref", "solution"}
+        allowed = {"framework", "platform", "artifacts", "output", "repository", "ref", "solution", "folder"}
         if extra := entry.keys() - allowed:
             raise ConfigError(f"targets[{index}]: unknown field {sorted(extra)!r}")
         if "framework" not in entry:
@@ -259,6 +266,7 @@ def _targets(value: Any) -> tuple[Target, ...]:
             _repository(entry["repository"]) if "repository" in entry else None,
             _match(REF_RE, entry["ref"], "a full 40-character commit SHA").lower() if "ref" in entry else None,
             _solution(entry["solution"]) if "solution" in entry else None,
+            _folder(entry["folder"]) if "folder" in entry else None,
         )
         if target.folder in {item.folder for item in targets}:
             raise ConfigError(f"targets[{index}]: duplicate output folder {target.folder}")
@@ -287,6 +295,10 @@ def _properties(value: Any) -> tuple[tuple[str, str], ...]:
             raise ConfigError(f"property {name!r} is managed by the builder")
         result.append((name, _property(item)))
     return tuple(sorted(result))
+
+
+def _folder(value: Any) -> str:
+    return _match(re.compile(r"NetFramework_(4\.0|4\.5|4\.7)_(Any|x64|x86)"), value, "a published output folder")
 
 
 def _note(value: Any) -> str:
@@ -570,7 +582,7 @@ def csc_command(
     platform = "anycpu" if target.platform == "Any CPU" else target.platform
     output = target.output or tool.output or f"{solution.stem}.exe"
     return [
-        program, "/nologo", "/target:exe", "/utf8output", "/warn:0", "/nostdlib+",
+        program, "/noconfig", "/nologo", "/target:exe", "/utf8output", "/warn:0", "/nostdlib+",
         f"/platform:{platform}", f"/out:{outdir / output}",
         *(f"/reference:{path}" for path in selected), str(solution),
     ]
@@ -578,7 +590,7 @@ def csc_command(
 
 def build_command(
     tool: Tool, solution: Path, program: str, properties: Sequence[str] = (),
-    target: Target | None = None,
+    target: Target | None = None, framework_property: bool = True,
 ) -> list[str]:
     platform = target.platform if target else tool.platform
     # Solutions call it "Any CPU"; project conditions compare against "AnyCPU".
@@ -603,8 +615,11 @@ def build_command(
                         break
                 command.append(f"/p:SolutionDir={directory}{os.sep}")
     explicit = [f"/p:{key}={value}" for key, value in tool.properties]
+    if target and tool.toolchain == "msbuild" and not any(key == "AllowUnsafeBlocks" for key, _ in tool.properties):
+        explicit.append("/p:AllowUnsafeBlocks=true")
     if target:
-        explicit.append(f"/p:TargetFrameworkVersion={target.framework}")
+        if framework_property:
+            explicit.append(f"/p:TargetFrameworkVersion={target.framework}")
         explicit.append(f"/p:PlatformTarget={'AnyCPU' if platform == 'Any CPU' else platform}")
     return [
         *command,
@@ -625,9 +640,8 @@ def collect_artifacts(tool: Tool, checkout: Path, preferred: Path | None = None,
     found = set()
     for pattern in patterns or tool.artifacts:
         matches = []
-        for root in (preferred, checkout) if preferred else (checkout,):
-            if strict and root == checkout and preferred is not None:
-                continue
+        roots = (preferred,) if strict and preferred is not None else ((preferred, checkout) if preferred else (checkout,))
+        for root in roots:
             matches = [
                 path
                 for path in root.glob(pattern)
@@ -651,6 +665,10 @@ def collect_artifacts(tool: Tool, checkout: Path, preferred: Path | None = None,
         found.update(matches)
 
     sources = sorted(found, key=lambda path: path.relative_to(checkout).as_posix())
+    if len(sources) > 1 and tool.output:
+        merged = [source for source in sources if "ilmerge" in {part.lower() for part in source.parts}]
+        if len(merged) == 1 and merged[0].name.lower() == tool.output.lower():
+            return merged
     by_name = {MANIFEST_NAME.lower(): "generated file", CHECKSUMS_NAME.lower(): "generated file"}
     for source in sources:
         relative = source.relative_to(checkout).as_posix()
@@ -662,6 +680,85 @@ def collect_artifacts(tool: Tool, checkout: Path, preferred: Path | None = None,
                 f"{tool.name}: artifact name collision for {source.name!r}: {other}, {relative}"
             )
     return sources
+
+
+def set_project_framework(solution: Path, framework: str, platform: str = "Any CPU",
+                          configuration: str = "Release") -> bool:
+    """Set a classic project target without propagating it into SDK-style dependencies."""
+    if solution.suffix.lower() != ".csproj":
+        return False
+    text = solution.read_text(encoding="utf-8-sig", errors="replace")
+    classic = re.compile(r"(<TargetFrameworkVersion>\s*)[^<]+(\s*</TargetFrameworkVersion>)")
+    version = framework.removeprefix("v").replace(".", "")
+    framework_set = False
+    if classic.search(text):
+        updated = classic.sub(lambda match: f"{match.group(1)}{framework}{match.group(2)}", text)
+        framework_set = True
+    else:
+        sdk = re.compile(r"(<TargetFramework>\s*)[^<]+(\s*</TargetFramework>)")
+        multi = re.compile(r"(<TargetFrameworks>\s*)[^<]+(\s*</TargetFrameworks>)")
+        if sdk.search(text):
+            updated = sdk.sub(lambda match: f"{match.group(1)}net{version}{match.group(2)}", text)
+            framework_set = True
+        elif multi.search(text):
+            updated = multi.sub(lambda match: f"{match.group(1)}net{version}{match.group(2)}", text)
+            framework_set = True
+        else:
+            updated = text
+    if platform.lower() != "any cpu":
+        groups = re.compile(
+            r'(<PropertyGroup\b[^>]*\bCondition\s*=\s*)(["\'])(.*?)(\2)([^>]*>)(.*?)(</PropertyGroup>)',
+            re.IGNORECASE | re.DOTALL,
+        )
+        has_platform = any(
+            re.search(rf"{re.escape(configuration)}\s*\|\s*{re.escape(platform)}", match.group(3), re.IGNORECASE)
+            for match in groups.finditer(updated)
+        )
+        if not has_platform:
+            def clone(match):
+                condition = match.group(3)
+                if not re.search(rf"{re.escape(configuration)}\s*\|\s*Any\s*CPU", condition, re.IGNORECASE):
+                    return match.group(0)
+                condition = re.sub(r"Any\s*CPU", platform, condition, flags=re.IGNORECASE)
+                body = match.group(6)
+                if not re.search(r"<PlatformTarget>", body, re.IGNORECASE):
+                    body += f"<PlatformTarget>{platform}</PlatformTarget>"
+                return (match.group(0) + match.group(1) + match.group(2) + condition
+                        + match.group(4) + match.group(5) + body + match.group(7))
+            updated = groups.sub(clone, updated)
+    if updated != text:
+        solution.write_text(updated, encoding="utf-8-sig")
+    return framework_set
+
+
+def ensure_packages_config(solution: Path) -> None:
+    """Restore legacy HintPath-only projects without modifying the upstream repository."""
+    if solution.suffix.lower() != ".csproj":
+        return
+    manifest = solution.parent / "packages.config"
+    if manifest.exists():
+        return
+    text = solution.read_text(encoding="utf-8-sig", errors="replace")
+    packages = {}
+    paths = re.findall(r"<HintPath>\s*([^<]+?)\s*</HintPath>", text)
+    paths += re.findall(r'<Import\b[^>]*Project\s*=\s*["\']([^"\']+)["\']', text)
+    for hint in paths:
+        match = re.search(
+            r"(?:^|[\\/])packages[\\/]([^\\/]+?)\.([0-9]+(?:\.[0-9]+){1,3}(?:[-+][A-Za-z0-9.-]+)?)(?=[\\/])",
+            hint, re.IGNORECASE,
+        )
+        if match:
+            name, version = match.groups()
+            current = packages.get(name)
+            if current is None or tuple(map(int, re.findall(r"\d+", version))) > tuple(map(int, re.findall(r"\d+", current))):
+                packages[name] = version
+    if not packages:
+        return
+    target = re.search(r"<TargetFrameworkVersion>\s*v?([0-9.]+)\s*</TargetFrameworkVersion>", text)
+    framework = "net" + target.group(1).replace(".", "") if target else "net40"
+    lines = [f'  <package id="{name}" version="{version}" targetFramework="{framework}" />'
+             for name, version in sorted(packages.items())]
+    manifest.write_text("<packages>\n" + "\n".join(lines) + "\n</packages>\n", encoding="utf-8")
 
 
 def sha256_file(path: Path) -> str:
@@ -766,10 +863,15 @@ def build_tool(tool: Tool, output: Path) -> Path:
             if tool.toolchain == "csc":
                 command = csc_command(source_tool, target, target_solution, program, output_root, references)
             else:
+                framework_set = set_project_framework(
+                    target_solution, target.framework, target.platform, tool.configuration
+                )
+                if source_tool.restore:
+                    ensure_packages_config(target_solution)
                 command = build_command(source_tool, target_solution, program, [
                     *properties, f"/p:OutputPath={output_root}{os.sep}",
                     f"/p:OutDir={output_root}{os.sep}",
-                ], target)
+                ], target, framework_property=not framework_set)
             run(command, cwd=target_checkout, env=child_env())
             sources = collect_artifacts(source_tool, target_checkout, output_root, target.artifacts, strict=True)
             variant = destination / target.folder

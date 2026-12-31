@@ -41,14 +41,14 @@ The table below is maintained from `config.yaml`. Disabled entries are kept for 
 <!-- catalog:start -->
 | Binary | Source | 4.0 | 4.5 | 4.7 | Status |
 | --- | --- | --- | --- | --- | --- |
-| `ADCollector.exe` | [dev-2null/ADCollector](https://github.com/dev-2null/ADCollector) | x64, x86 | x64, x86 | Any, x64, x86 | Configured |
+| `ADCollector.exe` | [dev-2null/ADCollector](https://github.com/dev-2null/ADCollector) | x64, x86 | x64, x86 | Any, x64, x86 | Configured: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source. |
 | `ADCSPwn.exe` | [bats3c/ADCSPwn](https://github.com/bats3c/ADCSPwn) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `ADFSDump.exe` | [mandiant/ADFSDump](https://github.com/mandiant/ADFSDump) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `ADSearch.exe` | [tomcarver16/ADSearch](https://github.com/tomcarver16/ADSearch) |  |  | Any, x64, x86 | Configured |
 | `AtYourService.exe` | [mitchmoser/AtYourService](https://github.com/mitchmoser/AtYourService) | x64, x86 | x64, x86 | x64, x86 | Configured |
 | `BadAssMacros.exe` | [Inf0secRabbit/BadAssMacros](https://github.com/Inf0secRabbit/BadAssMacros) |  | Any, x64, x86 | Any, x64, x86 | Configured |
 | `BetterSafetyKatz.exe` | [Flangvik/BetterSafetyKatz](https://github.com/Flangvik/BetterSafetyKatz) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
-| `Certify.exe` | [GhostPack/Certify](https://github.com/GhostPack/Certify) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
+| `Certify.exe` | [GhostPack/Certify](https://github.com/GhostPack/Certify) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source. |
 | `Crop.exe` | [mdsecactivebreach/Farmer](https://github.com/mdsecactivebreach/Farmer) |  |  | Any, x64, x86 | Unavailable: Upstream repository is unavailable (GitHub 404); the historical Azure build commit is retained, and the published binary is not copied. |
 | `DeployPrinterNightmare.exe` | [Flangvik/DeployPrinterNightmare](https://github.com/Flangvik/DeployPrinterNightmare) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `EDD.exe` | [RedSiege/EDD](https://github.com/RedSiege/EDD) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
@@ -102,7 +102,7 @@ The table below is maintained from `config.yaml`. Disabled entries are kept for 
 | `SharpHound.exe` | [SpecterOps/SharpHound](https://github.com/SpecterOps/SharpHound) |  | Any, x64, x86 | Any, x64, x86 | Configured: .NET 4.5 variants use the archived BloodHoundAD/SharpHound3 source; 4.7 uses the current 2.X branch. |
 | `SharpKatz.exe` | [b4rtik/SharpKatz](https://github.com/b4rtik/SharpKatz) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpLAPS.exe` | [swisskyrepo/SharpLAPS](https://github.com/swisskyrepo/SharpLAPS) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
-| `SharpMapExec.exe` | [cube0x0/SharpMapExec](https://github.com/cube0x0/SharpMapExec) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
+| `SharpMapExec.exe` | [cube0x0/SharpMapExec](https://github.com/cube0x0/SharpMapExec) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source. |
 | `SharpMiniDump.exe` | [b4rtik/SharpMiniDump](https://github.com/b4rtik/SharpMiniDump) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpMove.exe` | [0xthirteen/SharpMove](https://github.com/0xthirteen/SharpMove) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpNamedPipePTH.exe` | [S3cur3Th1sSh1t/SharpNamedPipePTH](https://github.com/S3cur3Th1sSh1t/SharpNamedPipePTH) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
@@ -133,17 +133,17 @@ The table below is maintained from `config.yaml`. Disabled entries are kept for 
 | `SharpWSUS.exe` | [nettitude/SharpWSUS](https://github.com/nettitude/SharpWSUS) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpZeroLogon.exe` | [nccgroup/nccfsas](https://github.com/nccgroup/nccfsas) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `Shhmon.exe` | [matterpreter/Shhmon](https://github.com/matterpreter/Shhmon) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
-| `Snaffler.exe` | [SnaffCon/Snaffler](https://github.com/SnaffCon/Snaffler) | x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
+| `Snaffler.exe` | [SnaffCon/Snaffler](https://github.com/SnaffCon/Snaffler) | x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source. |
 | `SqlClient.exe` | [RedSiege/SqlClient](https://github.com/RedSiege/SqlClient) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `StandIn.exe` | [FuzzySecurity/StandIn](https://github.com/FuzzySecurity/StandIn) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `StickyNotesExtract.exe` | [V1V1/SharpScribbles](https://github.com/V1V1/SharpScribbles) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
-| `SweetPotato.exe` | [CCob/SweetPotato](https://github.com/CCob/SweetPotato) |  | Any, x64, x86 | Any, x64, x86 | Configured |
+| `SweetPotato.exe` | [CCob/SweetPotato](https://github.com/CCob/SweetPotato) |  | Any, x64, x86 | Any, x64, x86 | Configured: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source. |
 | `ThunderFox.exe` | [V1V1/SharpScribbles](https://github.com/V1V1/SharpScribbles) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `TokenStomp.exe` | [MartinIngesen/TokenStomp](https://github.com/MartinIngesen/TokenStomp) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `TruffleSnout.exe` | [dsnezhkov/TruffleSnout](https://github.com/dsnezhkov/TruffleSnout) |  | Any, x64, x86 | Any, x64, x86 | Configured |
 | `Watson.exe` | [rasta-mouse/Watson](https://github.com/rasta-mouse/Watson) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `Whisker.exe` | [eladshamir/Whisker](https://github.com/eladshamir/Whisker) |  |  | Any, x64, x86 | Configured |
-| `winPEAS.exe` | [peass-ng/PEASS-ng](https://github.com/peass-ng/PEASS-ng) | x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
+| `winPEAS.exe` | [peass-ng/PEASS-ng](https://github.com/peass-ng/PEASS-ng) | x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured: Historical folders retain their published names; framework overrides use the minimum supported by the pinned source. |
 | `WMIReg.exe` | [airzero24/WMIReg](https://github.com/airzero24/WMIReg) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 <!-- catalog:end -->
 
