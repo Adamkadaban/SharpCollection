@@ -1,13 +1,32 @@
-name: example
-environment:
-  name: example
-  permissions:
-    - name: example
-      permission: read
-    - name: example2
-      permission: write
-deployment:
-  code:
-    source:
-      libs: path/to/libs
-      entry: path/to/entry
+version: 1
+
+tools:
+  - name: Rubeus
+    repository: https://github.com/GhostPack/Rubeus
+    ref: 74215f68ea70bd6a66c008da91bf5fe21d20b154
+    solution: Rubeus.sln
+    configuration: Release
+    platform: Any CPU
+    restore: true
+    artifacts:
+      - Rubeus/bin/Release/Rubeus.exe
+
+  - name: Seatbelt
+    repository: https://github.com/GhostPack/Seatbelt
+    ref: 392171df84472591d4eae7ebd5b1cdc96ba91377
+    solution: Seatbelt.sln
+    configuration: Release
+    platform: Any CPU
+    restore: true
+    artifacts:
+      - Seatbelt/bin/Release/Seatbelt.exe
+
+  - name: SharpUp
+    repository: https://github.com/GhostPack/SharpUp
+    ref: 8a7579174ed447181835cb82bf2ec0279e9110d0
+    solution: SharpUp.sln
+    configuration: Release
+    platform: Any CPU
+    restore: true
+    artifacts:
+      - SharpUp/bin/Release/SharpUp.exe

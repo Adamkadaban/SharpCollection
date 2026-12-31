@@ -1,48 +1,95 @@
-name: Build and Push Executables
+name: Build executables
 
 on:
   push:
     branches:
       - main
+      - "feat/**"
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  UV_PYTHON: "3.12"
+  UV_PYTHON_DOWNLOADS: never
+
 jobs:
-  read-yaml:
-    runs-on: ubuntu-latest
+  validate:
+    name: Validate and generate matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
-      - name: checkout
-        uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: read-yaml-file
-        uses: pietrobolcato/action-read-yaml@f0c3c2abd2fa93d9cbe9f235bb7d01b935818dea # 1.0.0
-        id: read_action_js
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          config: ${{ github.workspace }}/config.yaml
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Validate configuration
+        run: uv run --no-project --with-requirements requirements.txt python scripts/build.py validate
+
+      - name: Run tests
+        run: uv run --no-project --with-requirements requirements.txt python -m unittest discover -s tests
+
+      - name: Generate build matrix
+        id: matrix
+        run: |
+          matrix="$(uv run --no-project --with-requirements requirements.txt python scripts/build.py matrix)"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build binaries
-    runs-on: windows-latest
+    name: Build ${{ matrix.name }}
+    needs: validate
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.validate.outputs.matrix) }}
     steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-    # - name: Install Chocolatey
-    #   run: |
-    #     Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
 
-    # - name: Test yaml file
-    #   run: |
-    #     echo 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
 
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
 
-    - name: Install .NET Framework 4.0, 4.5, and 4.7 SDKs
-      run: |
-        choco install dotnet4.7 dotnet4.5 dotnet4.0 -y
+      - name: Build tool
+        shell: pwsh
+        env:
+          TOOL: ${{ matrix.name }}
+        run: uv run --no-project --with-requirements requirements.txt python scripts/build.py build "$env:TOOL" --output artifacts
 
-    # - name: Setup .NET
-    #   uses: actions/setup-dotnet@v1
-    #   with:
-    #     dotnet-version: '6.0.x' # Use the appropriate version of .NET
-
+      - name: Upload artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: artifacts/
+          if-no-files-found: error
