@@ -16,7 +16,7 @@ import build
 START = "<!-- catalog:start -->"
 END = "<!-- catalog:end -->"
 FOLDER_RE = re.compile(r"NetFramework_(4\.0|4\.5|4\.7)_(Any|x64|x86)")
-NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.(exe|dll)", re.IGNORECASE)
+NAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.(exe|dll)", re.IGNORECASE)
 
 
 def digest(path: Path) -> str:

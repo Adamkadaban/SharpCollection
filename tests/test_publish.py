@@ -74,6 +74,9 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(build.BuildError, "invalid output folder"):
             publish.publish(self.artifacts, self.repo)
 
+    def test_allows_historical_leading_underscore_binary(self):
+        self.assertEqual(publish.checked_name("_RunasCs.exe"), "_RunasCs.exe")
+
     def test_readme_check_detects_stale_catalog(self):
         self.assertEqual(
             publish.main(["--repository", str(self.repo), "--readme-only", "--check"]), 1
