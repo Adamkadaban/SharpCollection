@@ -32,7 +32,7 @@ NetFramework_4.7_x86/
 gh attestation verify NetFramework_4.7_Any/Rubeus.exe -R Adamkadaban/SharpCollection
 ```
 
-GitHub native attestations are available for public repositories on current plans. Private or internal repositories require GitHub Enterprise Cloud. This repository is currently private and personally owned; it cannot produce native attestations on Free or Pro, and publication is intentionally blocked when attestation fails. No visibility change is made automatically.
+This repository is public, so GitHub native attestations are available on current plans. Private or internal repositories require GitHub Enterprise Cloud. Publication is intentionally blocked when attestation fails.
 
 ## Available builds
 

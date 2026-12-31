@@ -428,6 +428,10 @@ tools:
   toolchain: msbuild
   restore: true
   references:
+  - System
+  - System.Core
+  - System.Net
+  - System.Xml
   - System.DirectoryServices
   - System.DirectoryServices.Protocols
   artifacts:
