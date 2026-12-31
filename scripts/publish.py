@@ -16,6 +16,7 @@ import changes
 
 START = "<!-- catalog:start -->"
 END = "<!-- catalog:end -->"
+PLAN_ARTIFACT = "build-plan"
 FOLDER_RE = re.compile(r"NetFramework_(4\.0|4\.5|4\.7)_(Any|x64|x86)")
 NAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.(exe|dll)", re.IGNORECASE)
 
@@ -25,8 +26,25 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def manifest_paths(root: Path) -> list[Path]:
-    return sorted(path for path in root.rglob("manifest.json") if path.is_file())
+def find_manifests(root: Path) -> dict[str, Path]:
+    """Map each downloaded artifact to its manifest at <artifact>/<tool>/manifest.json.
+
+    The artifact name comes from the workflow, but its contents come from a job that ran
+    upstream code, so a tool is accepted only from the artifact that carries its name.
+    """
+    if not root.is_dir():
+        raise build.BuildError(f"artifact directory does not exist: {root}")
+    manifests = {}
+    for directory in sorted(root.iterdir()):
+        if directory.name == PLAN_ARTIFACT:
+            continue
+        manifest = directory / directory.name / build.MANIFEST_NAME
+        if not manifest.is_file():
+            raise build.BuildError(f"{directory}: expected {directory.name}/{build.MANIFEST_NAME}")
+        manifests[directory.name] = manifest
+    if not manifests:
+        raise build.BuildError(f"no tool artifacts found in {root}")
+    return manifests
 
 
 def checked_name(value: object) -> str:
@@ -41,20 +59,19 @@ def checked_folder(value: object) -> str:
     return value
 
 
-def read_artifacts(root: Path, tools: list[build.Tool]) -> dict[tuple[str, str], tuple[Path, str]]:
-    if not root.is_dir():
-        raise build.BuildError(f"artifact directory does not exist: {root}")
+def read_artifacts(
+    manifests: dict[str, Path], tools: list[build.Tool]
+) -> dict[tuple[str, str], tuple[Path, str]]:
     configured = {tool.name: tool for tool in tools}
     outputs = {}
-    seen = set()
-    for manifest in manifest_paths(root):
+    for name, manifest in manifests.items():
         data = json.loads(manifest.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise build.BuildError(f"{manifest}: manifest must be an object")
-        name = data.get("tool")
-        if name not in configured or name in seen:
-            raise build.BuildError(f"{manifest}: unknown or duplicate tool {name!r}")
-        seen.add(name)
+        if data.get("tool") != name:
+            raise build.BuildError(f"{manifest}: artifact {name!r} claims to be {data.get('tool')!r}")
+        if name not in configured:
+            raise build.BuildError(f"{manifest}: unknown tool {name!r}")
         tool = configured[name]
         if not tool.enabled:
             raise build.BuildError(f"{manifest}: disabled tool {name!r} cannot be published")
@@ -106,8 +123,6 @@ def read_artifacts(root: Path, tools: list[build.Tool]) -> dict[tuple[str, str],
             if key in outputs:
                 raise build.BuildError(f"multiple tools publish {folder}/{binary}")
             outputs[key] = (source, binary)
-    if not outputs:
-        raise build.BuildError(f"no verified artifacts found in {root}")
     return outputs
 
 
@@ -154,10 +169,18 @@ def render_readme(text: str, tools: list[build.Tool]) -> str:
 
 
 def publish(root: Path, repository: Path, changes_file: Path | None = None) -> int:
+    manifests = find_manifests(root)
+    config = repository / "config.yaml"
     if changes_file is not None:
-        changes.apply_changes(repository / "config.yaml", changes.read_changes(changes_file))
-    tools = build.load_config(repository / "config.yaml")
-    outputs = read_artifacts(root, tools)
+        detected = changes.read_changes(changes_file)
+        if unexpected := sorted(manifests.keys() - detected.keys()):
+            raise build.BuildError(f"artifacts for unchanged tools: {', '.join(unexpected)}")
+        for name in sorted(detected.keys() - manifests.keys()):
+            build.log(f"::warning::{name} did not build; keeping its published binaries and pinned commit")
+        # Leaving the old commit in place makes the next scheduled run retry a failed tool.
+        changes.apply_changes(config, {name: detected[name] for name in manifests})
+    tools = build.load_config(config)
+    outputs = read_artifacts(manifests, tools)
     changed = 0
     for (folder, _), (source, binary) in sorted(outputs.items()):
         destination = repository / folder / binary

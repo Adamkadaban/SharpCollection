@@ -34,6 +34,25 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual(calls, [("https://github.com/owner/Example", None),
                                  ("https://github.com/owner/Example", "2.X")])
 
+    def test_unreadable_upstream_skips_only_that_tool(self):
+        def fetch(repository, branch):
+            if branch == "gone":
+                raise build.BuildError("HTTP Error 404: Not Found")
+            return NEW
+
+        gone = tool("Gone", branch="gone")
+        self.assertEqual(changes.detect([gone, tool()], fetch), {"Example": NEW})
+        with self.assertRaisesRegex(build.BuildError, "could not read any"):
+            changes.detect([gone], fetch)
+
+    def test_push_builds_only_changed_build_settings(self):
+        previous = [tool(), tool("Edited"), tool("Noted"), tool("Enabled", enabled=False)]
+        current = [tool(), tool("Edited", ref=NEW), tool("Noted", note="text", track=False),
+                   tool("Enabled"), tool("Added"), tool("Off", enabled=False)]
+        self.assertEqual(changes.config_changes(current, previous),
+                         {"Edited": NEW, "Enabled": REF, "Added": REF})
+        self.assertEqual(len(changes.config_changes(current, None)), 5)
+
     def test_empty_changes_produce_empty_matrix(self):
         self.assertEqual(changes.matrix({}), {"include": []})
 

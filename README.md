@@ -8,7 +8,7 @@ Inspect upstream source and build logs before using a binary. Run it only on sys
 
 ## Pipeline
 
-The [workflow](.github/workflows/build.yaml) validates contributor changes, builds each enabled tool on Windows, and uploads the binaries plus `manifest.json` and `SHA256SUMS`. Trusted runs also request native GitHub artifact attestations. After successful builds and attestation, runs on `main` publish changed binaries and refresh this catalog. The schedule runs at 03:00 UTC daily and builds only tools whose tracked upstream branch has changed since the pinned commit. When those builds succeed, their new commits are recorded in `config.yaml`. Pushes and normal manual runs still build all enabled tools for validation; manual dispatch can also select upstream-change detection.
+The [workflow](.github/workflows/build.yaml) validates contributor changes, builds each enabled tool on Windows, and uploads the binaries plus `manifest.json` and `SHA256SUMS`. Trusted runs also request native GitHub artifact attestations. After attestation, runs on `main` publish changed binaries from the successful builds and refresh this catalog. A tool that fails to build keeps its published binaries and does not block the others. The schedule runs at 03:00 UTC daily and builds only tools whose tracked upstream branch has changed since the pinned commit. New commits are recorded in `config.yaml` only for tools that built, so a failed tool is retried on the next scheduled run. An upstream repository that cannot be read is skipped with a warning. Pushes to `main` build only tools whose build settings in `config.yaml` changed since the last fully successful push run. Changes to the build scripts alone do not rebuild anything; start a manual run with `publish` enabled to rebuild and publish every tool. Pull requests and normal manual runs build all enabled tools; manual dispatch can also select upstream-change detection.
 
 Published files use the same layout as the reference collection:
 
@@ -32,7 +32,7 @@ NetFramework_4.7_x86/
 gh attestation verify NetFramework_4.7_Any/Rubeus.exe -R Adamkadaban/SharpCollection
 ```
 
-This repository is public, so GitHub native attestations are available on current plans. Private or internal repositories require GitHub Enterprise Cloud. Publication is intentionally blocked when attestation fails.
+This repository is public, so GitHub native attestations are available on current plans. Private or internal repositories require GitHub Enterprise Cloud. Publication is intentionally blocked when attestation fails or a downloaded artifact has no attestation from the same run's commit, or when an artifact does not match the digest reported by its own build job.
 
 ## Available builds
 
@@ -151,7 +151,7 @@ The table below is maintained from `config.yaml`. Disabled entries are kept for 
 
 1. Review the upstream project and its license.
 2. Add or update an entry in `config.yaml` with an exact 40-character upstream commit, the project or source path, output name, and framework/platform variants.
-3. Run the local checks and open a pull request. Fork PRs can build but cannot publish or request signing credentials.
+3. Run the local checks and open a pull request. PRs from other contributors build only after a maintainer approves them, and later commits need a new approval. PR builds cannot publish or request signing credentials.
 
 ```sh
 uv run --no-project --with-requirements requirements.txt python scripts/build.py validate

@@ -33,7 +33,7 @@ class PublicationTests(unittest.TestCase):
         )
 
     def artifact(self, name="Example", content=b"binary", bad_hash=False):
-        path = self.artifacts / name
+        path = self.artifacts / name / name
         folder = path / "NetFramework_4.7_Any"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "Example.exe").write_bytes(content)
@@ -58,6 +58,27 @@ class PublicationTests(unittest.TestCase):
         self.assertIn("Any", readme)
         self.assertIn("Unchanged", readme)
         self.assertEqual(publish.publish(self.artifacts, self.repo), 0)
+
+    def test_rejects_artifact_claiming_another_tool(self):
+        path = self.artifact()
+        path.rename(path.with_name("Other"))
+        path.parent.rename(self.artifacts / "Other")
+        with self.assertRaisesRegex(build.BuildError, "claims to be 'Example'"):
+            publish.publish(self.artifacts, self.repo)
+        self.assertFalse((self.repo / "NetFramework_4.7_Any").exists())
+
+    def test_ignores_extra_tool_inside_an_artifact(self):
+        good = self.artifact()
+        planted = good.parent / "Other"
+        planted.mkdir()
+        (planted / "manifest.json").write_text("not even JSON")
+        self.assertEqual(publish.publish(self.artifacts, self.repo), 1)
+
+    def test_rejects_artifact_without_its_own_directory(self):
+        path = self.artifact()
+        (path / "manifest.json").rename(path.parent / "manifest.json")
+        with self.assertRaisesRegex(build.BuildError, "expected Example/manifest.json"):
+            publish.publish(self.artifacts, self.repo)
 
     def test_rejects_wrong_hash_before_publishing(self):
         self.artifact(bad_hash=True)
@@ -98,6 +119,28 @@ class PublicationTests(unittest.TestCase):
         state.write_text(json.dumps({"changes": {"Example": "b" * 40}}))
         self.assertEqual(publish.publish(self.artifacts, self.repo, state), 1)
         self.assertEqual(build.load_config(self.repo / "config.yaml")[0].ref, "b" * 40)
+
+    def test_failed_build_keeps_its_pinned_commit(self):
+        config = self.repo / "config.yaml"
+        data = json.loads(config.read_text())
+        data["tools"].append({**data["tools"][0], "name": "Broken", "output": "Broken.exe"})
+        config.write_text(json.dumps(data))
+        path = self.artifact()
+        manifest = path / "manifest.json"
+        manifest.write_text(manifest.read_text().replace("a" * 40, "b" * 40))
+        state = self.artifacts / "build-plan" / "changes.json"
+        state.parent.mkdir()
+        state.write_text(json.dumps({"changes": {"Example": "b" * 40, "Broken": "c" * 40}}))
+        self.assertEqual(publish.publish(self.artifacts, self.repo, state), 1)
+        refs = {tool.name: tool.ref for tool in build.load_config(config)}
+        self.assertEqual(refs, {"Example": "b" * 40, "Broken": "a" * 40})
+
+    def test_rejects_artifact_for_unchanged_tool(self):
+        self.artifact()
+        state = self.root / "changes.json"
+        state.write_text(json.dumps({"changes": {"Broken": "c" * 40}}))
+        with self.assertRaisesRegex(build.BuildError, "unchanged tools: Example"):
+            publish.publish(self.artifacts, self.repo, state)
 
 
 if __name__ == "__main__":
