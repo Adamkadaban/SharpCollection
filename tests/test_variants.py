@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -37,6 +38,32 @@ class VariantTests(unittest.TestCase):
         self.assertIn("/p:PlatformTarget=x86", command)
         self.assertIn("/p:Platform=x86", command)
 
+    def test_project_restore_uses_nearest_solution_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            project = root / "nested" / "Example.csproj"
+            project.parent.mkdir()
+            (root / "Example.sln").touch()
+            command = build.build_command(tool(), project, "msbuild")
+            self.assertIn(f"/p:SolutionDir={root}{build.os.sep}", command)
+
+    def test_csc_uses_only_managed_explicit_references(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "Example.cs"
+            source.write_text("using System;\nusing System.IO;\nusing Microsoft.Win32;\n")
+            refs = root / "references" / "build" / ".NETFramework" / "v4.0"
+            refs.mkdir(parents=True)
+            for name in ("mscorlib.dll", "System.dll", "System.Core.dll",
+                         "System.EnterpriseServices.Thunk.dll", "System.EnterpriseServices.dll"):
+                (refs / name).touch()
+            current = tool(toolchain="csc", solution="Example.cs")
+            command = build.csc_command(current, current.targets[0], source, "csc", root,
+                                        root / "references")
+            self.assertIn(f"/reference:{refs / 'System.dll'}", command)
+            self.assertNotIn(f"/reference:{refs / 'System.EnterpriseServices.Thunk.dll'}", command)
+            self.assertNotIn(f"/reference:{refs / 'System.EnterpriseServices.dll'}", command)
+
     def test_duplicate_output_folders_rejected(self):
         with self.assertRaisesRegex(build.ConfigError, "duplicate output folder"):
             tool(targets=[{"framework": "v4.7", "platform": "x64"},
@@ -45,6 +72,15 @@ class VariantTests(unittest.TestCase):
     def test_rejects_unsafe_output_names(self):
         with self.assertRaisesRegex(build.ConfigError, "basename"):
             tool(output="dir/outside.exe")
+
+    def test_target_can_pin_an_independent_historical_source(self):
+        current = tool(targets=[{
+            "framework": "v4.5.2", "platform": "Any CPU",
+            "repository": "https://github.com/owner/Historical",
+            "ref": "b" * 40, "solution": "Historical.csproj",
+        }])
+        self.assertEqual(current.targets[0].ref, "b" * 40)
+        self.assertEqual(current.targets[0].folder, "NetFramework_4.5_Any")
 
 
 if __name__ == "__main__":

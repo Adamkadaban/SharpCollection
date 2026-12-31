@@ -15,7 +15,7 @@ import tempfile
 import urllib.request
 import zipfile
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
@@ -106,6 +106,9 @@ class Target:
     platform: str = "Any CPU"
     artifacts: tuple[str, ...] | None = None
     output: str | None = None
+    repository: str | None = None
+    ref: str | None = None
+    solution: str | None = None
 
     @property
     def folder(self) -> str:
@@ -243,7 +246,7 @@ def _targets(value: Any) -> tuple[Target, ...]:
     for index, entry in enumerate(value):
         if not isinstance(entry, dict):
             raise ConfigError(f"targets[{index}] must be a mapping")
-        allowed = {"framework", "platform", "artifacts", "output"}
+        allowed = {"framework", "platform", "artifacts", "output", "repository", "ref", "solution"}
         if extra := entry.keys() - allowed:
             raise ConfigError(f"targets[{index}]: unknown field {sorted(extra)!r}")
         if "framework" not in entry:
@@ -253,9 +256,14 @@ def _targets(value: Any) -> tuple[Target, ...]:
             _platform(entry.get("platform", "Any CPU")),
             _artifacts(entry["artifacts"]) if "artifacts" in entry else None,
             _output(entry["output"]) if "output" in entry else None,
+            _repository(entry["repository"]) if "repository" in entry else None,
+            _match(REF_RE, entry["ref"], "a full 40-character commit SHA").lower() if "ref" in entry else None,
+            _solution(entry["solution"]) if "solution" in entry else None,
         )
         if target.folder in {item.folder for item in targets}:
             raise ConfigError(f"targets[{index}]: duplicate output folder {target.folder}")
+        if (target.repository or target.ref or target.solution) and not (target.repository and target.ref):
+            raise ConfigError(f"targets[{index}]: repository and ref must be set together")
         targets.append(target)
     return tuple(targets)
 
@@ -550,10 +558,12 @@ def csc_command(
         raise BuildError(f"no pinned compiler reference assembly for {framework}")
     directory = references / REFERENCE_PACKAGE_ROOT / ".NETFramework" / framework
     libs = sorted(directory.glob("*.dll"))
+    imports = set(re.findall(r"^\s*using\s+([A-Za-z0-9_.]+)\s*;", solution.read_text(encoding="utf-8-sig", errors="replace"), re.MULTILINE))
     selected = [
         path for path in libs
         if path.name.lower() in {"mscorlib.dll", "microsoft.csharp.dll", "netstandard.dll"}
-        or path.name.lower().startswith("system")
+        or path.name.lower() in {"system.dll", "system.core.dll"}
+        or any(namespace == path.stem or namespace.startswith(path.stem + ".") for namespace in imports)
     ]
     if not any(path.name.lower() == "mscorlib.dll" for path in selected):
         raise BuildError(f"{framework}: compiler reference assemblies are missing mscorlib.dll")
@@ -583,6 +593,15 @@ def build_command(
         if tool.toolchain == "msbuild":
             # Without this, /restore silently ignores packages.config projects.
             command.append("/p:RestorePackagesConfig=true")
+            if solution.suffix.lower() == ".csproj":
+                directory = solution.parent
+                for parent in solution.parents:
+                    if any(parent.glob("*.sln")):
+                        directory = parent
+                        break
+                    if (parent / ".git").exists():
+                        break
+                command.append(f"/p:SolutionDir={directory}{os.sep}")
     explicit = [f"/p:{key}={value}" for key, value in tool.properties]
     if target:
         explicit.append(f"/p:TargetFrameworkVersion={target.framework}")
@@ -727,23 +746,39 @@ def build_tool(tool: Tool, output: Path) -> Path:
         frameworks = {target.framework for target in tool.targets}
         properties = reference_properties(solution, checkout, references, frameworks)
         records = []
+        checkouts = {(tool.repository, tool.ref): checkout}
         for target in tool.targets:
-            output_root = checkout / ".sharpcollection-output" / target.folder
+            source_tool = replace(
+                tool, repository=target.repository or tool.repository,
+                ref=target.ref or tool.ref, solution=target.solution or tool.solution,
+            )
+            source_key = (source_tool.repository, source_tool.ref)
+            if source_key not in checkouts:
+                target_checkout = Path(temporary).resolve() / f"source-{source_tool.ref}"
+                checkout_source(source_tool, target_checkout, git)
+                checkouts[source_key] = target_checkout
+            target_checkout = checkouts[source_key]
+            target_solution = target_checkout / source_tool.solution
+            if not target_solution.is_file() or not _inside(target_solution, target_checkout):
+                raise BuildError(f"{tool.name}: solution {source_tool.solution!r} not found in the checkout")
+            output_root = target_checkout / ".sharpcollection-output" / target.folder
             output_root.mkdir(parents=True, exist_ok=True)
             if tool.toolchain == "csc":
-                command = csc_command(tool, target, solution, program, output_root, references)
+                command = csc_command(source_tool, target, target_solution, program, output_root, references)
             else:
-                command = build_command(tool, solution, program, [
-                    *properties, f"/p:OutDir={output_root}{os.sep}",
+                command = build_command(source_tool, target_solution, program, [
+                    *properties, f"/p:OutputPath={output_root}{os.sep}",
+                    f"/p:OutDir={output_root}{os.sep}",
                 ], target)
-            run(command, cwd=checkout, env=child_env())
-            sources = collect_artifacts(tool, checkout, output_root, target.artifacts, strict=True)
+            run(command, cwd=target_checkout, env=child_env())
+            sources = collect_artifacts(source_tool, target_checkout, output_root, target.artifacts, strict=True)
             variant = destination / target.folder
-            write_output(tool, checkout, sources, variant, target)
+            write_output(source_tool, target_checkout, sources, variant, target)
             manifest = json.loads((variant / MANIFEST_NAME).read_text(encoding="utf-8"))
             records.extend({
                 **record, "folder": target.folder,
                 "framework": target.framework, "platform": target.platform,
+                "repository": source_tool.repository, "ref": source_tool.ref,
             } for record in manifest["artifacts"])
             (variant / MANIFEST_NAME).unlink()
             (variant / CHECKSUMS_NAME).unlink()

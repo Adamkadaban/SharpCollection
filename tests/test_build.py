@@ -474,6 +474,8 @@ class BuildToolTests(TempDirTestCase):
         self.assertEqual({record["folder"] for record in manifest["artifacts"]},
                          {"NetFramework_4.7_Any", "NetFramework_4.7_x86"})
         self.assertEqual(len((destination / "SHA256SUMS").read_text().splitlines()), 2)
+        msbuild = [command for command, _, _ in self.calls if command[0] == "/tools/msbuild"]
+        self.assertTrue(all(any(arg.startswith("/p:OutputPath=") for arg in command) for command in msbuild))
 
     def test_failures_stop_before_writing_output(self):
         for attribute, value, message in (

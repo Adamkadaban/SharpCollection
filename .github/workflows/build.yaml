@@ -126,7 +126,9 @@ jobs:
   attest:
     name: Attest ${{ matrix.name }}
     needs: [validate, build]
-    if: contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
+    if: >-
+      !cancelled() && needs.validate.result == 'success' &&
+      contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -138,6 +140,8 @@ jobs:
       matrix: ${{ fromJSON(needs.validate.outputs.matrix) }}
     steps:
       - name: Download artifacts
+        id: download
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ matrix.name }}
@@ -145,6 +149,7 @@ jobs:
 
       # Variants share file names, so the subjects are named by their full path.
       - name: List subjects
+        if: steps.download.outcome == 'success'
         shell: bash
         working-directory: downloaded
         run: |
@@ -154,9 +159,14 @@ jobs:
 
       - name: Attest build provenance
         id: attest
+        if: steps.download.outcome == 'success'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: subjects.sha256
+
+      - name: Explain missing build artifact
+        if: steps.download.outcome == 'failure'
+        run: echo "::notice::No artifact was produced for this tool; the build job reports the failure."
 
       - name: Explain attestation failure
         if: failure() && steps.attest.outcome == 'failure'

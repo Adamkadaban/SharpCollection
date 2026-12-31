@@ -1460,13 +1460,23 @@ tools:
   artifacts:
   - '**/SharpHound.exe'
   output: SharpHound.exe
+  note: .NET 4.5 variants use the archived BloodHoundAD/SharpHound3 source; 4.7 uses the current 2.X branch.
   targets:
-  - framework: v4.5
+  - framework: v4.5.2
     platform: Any CPU
-  - framework: v4.5
+    repository: https://github.com/BloodHoundAD/SharpHound3
+    ref: 7615860d963ba70751e1e5a00e02bb3fbca154c6
+    solution: SharpHound3/SharpHound3.csproj
+  - framework: v4.5.2
     platform: x64
-  - framework: v4.5
+    repository: https://github.com/BloodHoundAD/SharpHound3
+    ref: 7615860d963ba70751e1e5a00e02bb3fbca154c6
+    solution: SharpHound3/SharpHound3.csproj
+  - framework: v4.5.2
     platform: x86
+    repository: https://github.com/BloodHoundAD/SharpHound3
+    ref: 7615860d963ba70751e1e5a00e02bb3fbca154c6
+    solution: SharpHound3/SharpHound3.csproj
   - framework: v4.7.2
     platform: Any CPU
   - framework: v4.7.2

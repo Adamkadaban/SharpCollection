@@ -99,7 +99,7 @@ The table below is maintained from `config.yaml`. Disabled entries are kept for 
 | `SharpGPOAbuse.exe` | [FSecureLABS/SharpGPOAbuse](https://github.com/FSecureLABS/SharpGPOAbuse) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpHandler.exe` | [jfmaes/SharpHandler](https://github.com/jfmaes/SharpHandler) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpHose.exe` | [ustayready/SharpHose](https://github.com/ustayready/SharpHose) |  | Any, x64, x86 | Any, x64, x86 | Configured |
-| `SharpHound.exe` | [SpecterOps/SharpHound](https://github.com/SpecterOps/SharpHound) |  | Any, x64, x86 | Any, x64, x86 | Configured |
+| `SharpHound.exe` | [SpecterOps/SharpHound](https://github.com/SpecterOps/SharpHound) |  | Any, x64, x86 | Any, x64, x86 | Configured: .NET 4.5 variants use the archived BloodHoundAD/SharpHound3 source; 4.7 uses the current 2.X branch. |
 | `SharpKatz.exe` | [b4rtik/SharpKatz](https://github.com/b4rtik/SharpKatz) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpLAPS.exe` | [swisskyrepo/SharpLAPS](https://github.com/swisskyrepo/SharpLAPS) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |
 | `SharpMapExec.exe` | [cube0x0/SharpMapExec](https://github.com/cube0x0/SharpMapExec) | Any, x64, x86 | Any, x64, x86 | Any, x64, x86 | Configured |

@@ -41,7 +41,8 @@ class PublicationTests(unittest.TestCase):
         (path / "manifest.json").write_text(json.dumps({
             "tool": name, "repository": "https://github.com/owner/Example", "ref": "a" * 40,
             "artifacts": [{"folder": "NetFramework_4.7_Any", "name": "Example.exe",
-                           "sha256": sha, "size": len(content)}],
+                           "sha256": sha, "size": len(content),
+                           "repository": "https://github.com/owner/Example", "ref": "a" * 40}],
         }))
         (path / "SHA256SUMS").write_text(f"{sha}  NetFramework_4.7_Any/Example.exe\n")
         return path

@@ -48,11 +48,15 @@ def read_artifacts(root: Path, tools: list[build.Tool]) -> dict[tuple[str, str],
     seen = set()
     for manifest in manifest_paths(root):
         data = json.loads(manifest.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise build.BuildError(f"{manifest}: manifest must be an object")
         name = data.get("tool")
         if name not in configured or name in seen:
             raise build.BuildError(f"{manifest}: unknown or duplicate tool {name!r}")
         seen.add(name)
         tool = configured[name]
+        if not tool.enabled:
+            raise build.BuildError(f"{manifest}: disabled tool {name!r} cannot be published")
         if data.get("repository") != tool.repository or data.get("ref") != tool.ref:
             raise build.BuildError(f"{manifest}: source does not match the configured commit")
         checksums = manifest.with_name("SHA256SUMS")
@@ -72,10 +76,20 @@ def read_artifacts(root: Path, tools: list[build.Tool]) -> dict[tuple[str, str],
         if not isinstance(records, list) or not records:
             raise build.BuildError(f"{manifest}: no artifacts")
         for record in records:
+            if not isinstance(record, dict):
+                raise build.BuildError(f"{manifest}: artifact record must be an object")
             folder = checked_folder(record.get("folder"))
             binary = checked_name(record.get("name"))
+            if tool.output and binary.lower() not in {name.lower() for name in (tool.output, *tool.aliases)}:
+                raise build.BuildError(f"{manifest}: unexpected binary {binary!r}")
             if tool.targets and folder not in {target.folder for target in tool.targets}:
                 raise build.BuildError(f"{manifest}: unexpected folder {folder!r}")
+            if tool.targets:
+                target = next(target for target in tool.targets if target.folder == folder)
+                if (record.get("repository"), record.get("ref")) != (
+                    target.repository or tool.repository, target.ref or tool.ref
+                ):
+                    raise build.BuildError(f"{manifest}: target source does not match {folder!r}")
             relative = f"{folder}/{binary}"
             source = manifest.parent / folder / binary
             if not source.is_file() or not source.resolve().is_relative_to(manifest.parent.resolve()):
@@ -115,7 +129,7 @@ def catalog(tools: list[build.Tool]) -> str:
         source = f"[{tool.repository.removeprefix('https://github.com/')}]({tool.repository})"
         status = "Configured" if tool.enabled else "Unavailable"
         if tool.note:
-            status += f": {tool.note}"
+            status += f": {tool.note.replace('|', r'\|').replace(chr(10), ' ')}"
         rows.append(f"| {binary} | {source} | {' | '.join(availability)} | {status} |")
     return "\n".join(rows)
 
