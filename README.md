@@ -2,7 +2,7 @@
 
 This is the GitHub Actions version of [Flangvik's SharpCollection](https://github.com/Flangvik/SharpCollection). It follows the original collection's Windows folder layout and builds the C# utilities from pinned upstream commits.
 
-## OpSec
+# OpSec
 
 Inspect the upstream source before using a binary. An attestation identifies the workflow that produced a file; it doesn't tell you whether the program is safe to run.
 
@@ -15,256 +15,254 @@ gh attestation verify NetFramework_4.7_Any/Rubeus.exe -R Adamkadaban/SharpCollec
 
 </details>
 
-## GitHub Actions
+# GitHub Actions
 
 At 03:00 UTC each day, the [build workflow](https://github.com/Adamkadaban/SharpCollection/actions/workflows/build.yaml) checks the tracked upstream branches. It builds changed tools on Windows and verifies artifact digests and attestations before publication. A failed upstream build keeps its previous binaries and pinned commit so it can be retried.
 
 Pushes to `main` select tools whose build settings changed since the last successful push run. A build-script change alone doesn't select any tools. Manual runs can request a full rebuild or check for upstream changes.
 
-<details>
-<summary>Contributing and checking the catalog</summary>
-
-Review the upstream project and its license. Each entry in `config.yaml` lists an exact source commit, project path, output name and framework/platform variants. Tools track their upstream default branch unless `branch` selects another one or `track: false` keeps a historical pin.
-
-Run the local checks before opening a pull request:
-
-```sh
-uv run --no-project --with-requirements requirements.txt python scripts/build.py validate
-uv run --no-project --with-requirements requirements.txt python -m unittest discover -s tests
-```
-
-PR builds cannot publish or request signing credentials. The workflow accepts owner PRs and approved contributor PRs.
-
-</details>
-
-## Available builds
-
-**Legend:** &#10003; configured, &#10007; not configured, **Off** disabled. A check without an architecture means all three: Any CPU, x64 and x86.
-
-Columns refer to the published folders, not necessarily the exact compiler target. For example, `NetFramework_4.7_Any` can contain a .NET 4.7.2 build. Exact targets and source commits are in `config.yaml`.
-
 <!-- catalog:start -->
-| Tool | .NET 4.0 | .NET 4.5 | .NET 4.7 |
-| --- | :---: | :---: | :---: |
-| ADCollector <sup>1</sup> | &#10003; (x64, x86) | &#10003; (x64, x86) | &#10003; |
-| ADCSPwn | &#10003; | &#10003; | &#10003; |
-| ADFSDump | &#10003; | &#10003; | &#10003; |
-| ADSearch | &#10007; | &#10007; | &#10003; |
-| AtYourService | &#10003; (x64, x86) | &#10003; (x64, x86) | &#10003; (x64, x86) |
-| BadAssMacros | &#10007; | &#10003; | &#10003; |
-| BetterSafetyKatz | &#10003; | &#10003; | &#10003; |
-| Certify <sup>1</sup> | &#10003; | &#10003; | &#10003; |
-| Crop <sup>2</sup> | &#10007; | &#10007; | Off |
-| DeployPrinterNightmare | &#10003; | &#10003; | &#10003; |
-| EDD | &#10003; | &#10003; | &#10003; |
-| Farmer <sup>2</sup> | &#10007; | &#10007; | Off |
-| ForgeCert | &#10007; | &#10003; | &#10003; |
-| GMSAPasswordReader | &#10007; | &#10007; | &#10003; |
-| Group3r | &#10007; | &#10003; | &#10003; |
-| Grouper2 <sup>3</sup> | &#10003; | &#10003; | &#10003; |
-| Internal-Monologue | &#10003; | &#10003; | &#10003; |
-| Inveigh <sup>4</sup> | &#10003; | &#10003; | &#10003; |
-| KrbRelay | &#10007; | &#10007; | &#10003; |
-| KrbRelayUp | &#10007; | &#10007; | &#10003; |
-| LockLess | &#10003; | &#10003; | &#10003; |
-| Moriarty | &#10007; | &#10003; | &#10003; |
-| PassTheCert | &#10003; | &#10003; | &#10003; |
-| PurpleSharp | &#10007; | &#10003; | &#10003; |
-| Rubeus | &#10003; | &#10003; | &#10003; |
-| RunasCs | &#10003; | &#10003; | &#10003; |
-| SafetyKatz | &#10003; | &#10003; | &#10003; |
-| SauronEye | &#10007; | &#10007; | &#10003; |
-| Scout <sup>2</sup> | Off | Off | Off |
-| SearchOutlook | &#10003; | &#10003; | &#10003; |
-| Seatbelt | &#10003; | &#10003; | &#10003; |
-| ShadowSpray | &#10007; | &#10007; | &#10003; |
-| Sharp-Killer | &#10007; | &#10003; | &#10003; |
-| Sharp-SMBExec | &#10003; | &#10003; | &#10003; |
-| SharpADWS | &#10007; | &#10007; | &#10003; |
-| SharpAllowedToAct | &#10003; | &#10003; | &#10003; |
-| SharpAppLocker | &#10007; | &#10003; | &#10003; |
-| SharpBlock | &#10003; (x64, x86) | &#10003; (x64, x86) | &#10007; |
-| SharpBypassUAC | &#10003; | &#10003; | &#10003; |
-| SharpChisel | &#10003; | &#10003; | &#10003; |
-| SharpChrome | &#10003; | &#10003; | &#10003; |
-| SharpChromium | &#10003; | &#10003; | &#10003; |
-| SharpCloud | &#10003; | &#10003; | &#10003; |
-| SharpCOM | &#10003; | &#10003; | &#10003; |
-| SharpCookieMonster | &#10003; | &#10003; | &#10003; |
-| SharpCrashEventLog | &#10003; | &#10003; | &#10003; |
-| SharpDir | &#10003; | &#10003; | &#10003; |
-| SharpDoor | &#10003; | &#10003; | &#10007; |
-| SharpDPAPI | &#10003; | &#10003; | &#10003; |
-| SharpDump | &#10003; | &#10003; | &#10003; |
-| SharpEDRChecker | &#10003; | &#10003; | &#10003; |
-| SharPersist | &#10003; | &#10003; | &#10003; |
-| SharpExec | &#10003; | &#10003; | &#10003; |
-| SharpFiles | &#10003; | &#10003; | &#10007; |
-| SharpFinder | &#10003; | &#10003; | &#10003; |
-| SharpGPOAbuse | &#10003; | &#10003; | &#10003; |
-| SharpHandler | &#10003; | &#10003; | &#10003; |
-| SharpHose | &#10007; | &#10003; | &#10003; |
-| SharpHound <sup>5</sup> | &#10007; | &#10003; | &#10003; |
-| SharpKatz | &#10003; | &#10003; | &#10003; |
-| SharpLAPS | &#10003; | &#10003; | &#10003; |
-| SharpMapExec <sup>1</sup> | &#10003; | &#10003; | &#10003; |
-| SharpMiniDump | &#10003; | &#10003; | &#10003; |
-| SharpMove | &#10003; | &#10003; | &#10003; |
-| SharpNamedPipePTH | &#10003; | &#10003; | &#10003; |
-| SharpNoPSExec | &#10007; | &#10007; | &#10003; |
-| SharpPrinter | &#10007; | &#10003; | &#10003; |
-| SharpRDP | &#10007; | &#10003; | &#10003; |
-| SharpReg | &#10003; | &#10003; | &#10003; |
-| SharpSCCM | &#10007; | &#10007; | &#10003; |
-| SharpSCOM | &#10007; | &#10007; | &#10003; |
-| SharpSearch | &#10003; | &#10003; | &#10003; |
-| SharpSecDump | &#10003; | &#10003; | &#10003; |
-| SharpSharesLegacy | &#10003; (Any) | &#10003; (Any) | &#10007; |
-| SharpShares | &#10003; (x64, x86) | &#10003; (x64, x86) | &#10003; |
-| SharpSniper | &#10003; | &#10003; | &#10003; |
-| SharpSphere | &#10007; | &#10003; | &#10003; |
-| SharpSpray | &#10003; | &#10003; | &#10003; |
-| SharpSQLPwn | &#10003; | &#10003; | &#10003; |
-| SharpStay | &#10003; | &#10003; | &#10003; |
-| SharpSuccessor | &#10003; | &#10003; | &#10003; |
-| SharpSvc | &#10007; | &#10007; | &#10003; |
-| SharpTask | &#10003; | &#10003; | &#10003; |
-| SharpTokenFinder | &#10007; | &#10003; | &#10003; |
-| SharpUp | &#10003; | &#10003; | &#10003; |
-| SharpView | &#10007; | &#10003; | &#10003; |
-| SharpWebServer | &#10003; | &#10003; | &#10003; |
-| SharpWifiGrabber | &#10003; | &#10003; | &#10003; |
-| SharpWMI | &#10003; | &#10003; | &#10003; |
-| SharpWSUS | &#10003; | &#10003; | &#10003; |
-| SharpZeroLogon | &#10003; | &#10003; | &#10003; |
-| Shhmon | &#10003; | &#10003; | &#10003; |
-| Snaffler <sup>1</sup> | &#10003; (x64, x86) | &#10003; | &#10003; |
-| SqlClient | &#10003; | &#10003; | &#10003; |
-| StandIn | &#10003; | &#10003; | &#10003; |
-| StickyNotesExtract | &#10003; | &#10003; | &#10003; |
-| SweetPotato <sup>1</sup> | &#10007; | &#10003; | &#10003; |
-| ThunderFox | &#10003; | &#10003; | &#10003; |
-| TokenStomp | &#10003; | &#10003; | &#10003; |
-| TruffleSnout | &#10007; | &#10003; | &#10003; |
-| Watson | &#10003; | &#10003; | &#10003; |
-| Whisker | &#10007; | &#10007; | &#10003; |
-| winPEAS <sup>1</sup> | &#10003; (x64, x86) | &#10003; | &#10003; |
-| WMIReg | &#10003; | &#10003; | &#10003; |
+This workflow enables **101 of 104** entries in `config.yaml`.
+<!-- catalog:end -->
+
+# Available builds
+
+> :heavy_check_mark: built | :x: not built | :warning: inactive pipeline
+>
+> This is [Flangvik's build matrix](https://github.com/Flangvik/SharpCollection/blob/3d217aaffdcff23be190907f1016ca6305ce528e/README.md#available-builds). For this GitHub Actions version's targets, see `config.yaml`.
+
+| Tools \ .NET Framework | NET 4.0 |  NET 4.5 |  NET 4.7 |
+| --------------- | --------------- | --------------- | --------------- |
+| ADCollector `¹` | :x: | :x: |  :heavy_check_mark:|
+| ADCSPwn | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| ADFSDump | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| ADSearch | :x: | :x: |  :heavy_check_mark: |
+| AtYourService `²` | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| BadAssMacros | :x: | :heavy_check_mark: |  :heavy_check_mark: |
+| BetterSafetyKatz | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| Certify `³` | :x: | :x: |  :heavy_check_mark: |
+| CheeseTools `⁴` | :x: | :x: |  :heavy_check_mark: |
+| DeployPrinterNightmare | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| EDD | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| Evasor `²` | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| Farmer | :x: | :x: |  :heavy_check_mark: |
+| ForgeCert | :x: | :heavy_check_mark: |  :heavy_check_mark: |
+| GMSAPasswordReader | :x: | :x: |  :heavy_check_mark: |
+| Group3r | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| Grouper2 | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| Internal-Monologue | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| InveighZero | :warning: | :warning: |  :warning:|
+| KrbRelay `³` | :x: | :x: |  :heavy_check_mark:|
+| KrbRelayUp `³` | :x: | :x: |  :heavy_check_mark:|
+| LockLess | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| Moriarty | :x: | :heavy_check_mark: | :heavy_check_mark: |
+| PassTheCert | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| PurpleSharp | :x: | :heavy_check_mark: | :heavy_check_mark: |
+| Rubeus | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| RunasCs | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SafetyKatz | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SauronEye | :x: | :x: |  :heavy_check_mark:|
+| Scout `⁷` | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SearchOutlook | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpSCOM `³` | :x: | :x: |  :heavy_check_mark: |
+| Seatbelt | :heavy_check_mark: | :x: | :heavy_check_mark: |
+| ShadowSpray `³` | :x: | :x: |  :heavy_check_mark:|
+| Sharp-SMBExec | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpADWS | :x: | :x: |  :heavy_check_mark: |
+| SharpAllowedToAct | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpAppLocker | :x: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpBlock `⁵` | :heavy_check_mark: | :heavy_check_mark: |  :x: |
+| SharpBypassUAC | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpChisel | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpChrome | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpChromium | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpCloud | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpCOM | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpCookieMonster | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpCrashEventLog | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpDir | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpDoor `⁶` | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpDPAPI | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpDump | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpEDRChecker | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpExec | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharPersist | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpFiles | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpFinder | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpGPOAbuse | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpHandler | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpHose | :x: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpHound | :x: | :x: |  :heavy_check_mark: |
+| SharpKatz | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpKiller | :x: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpLaps | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpMapExec | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpMiniDump | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpMove | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpNamedPipePTH | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpNoPSExec | :x: | :x: |  :heavy_check_mark:|
+| SharpPrinter | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpRDP | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpReg | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpSCCM | :x: | :x: |  :heavy_check_mark:|
+| SharpSearch | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpSecDump | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpShares | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpSMBSpray | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpSphere | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpSpray | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpStay | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpSuccessor | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpSvc | :x: | :x: |  :heavy_check_mark: |
+| SharpSystemTriggers `⁸` | :warning: | :warning: |  :warning:|
+| SharpSniper | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpSQLPwn | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpTask | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpTokenFinder | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpUp | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| SharpView | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| SharpWMI | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpWebServer | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpWifiGrabber | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpWSUS | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| SharpZeroLogon | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| Shhmon | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| Snaffler | :x: |:heavy_check_mark:|:x:|
+| SpoolSample | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SqlClient | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| StandIn | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| StickyNotesExtract | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| SweetPotato | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| ThreatCheck | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| ThunderFox |:heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark: |
+| TruffleSnout | :x: | :heavy_check_mark: |  :heavy_check_mark:|
+| TokenStomp | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| Watson | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| winPEAS | :x: | :heavy_check_mark: |  :heavy_check_mark: |
+| WMIReg | :heavy_check_mark: | :heavy_check_mark: |  :heavy_check_mark:|
+| Whisker | :x: | :x: |  :heavy_check_mark:|
 
 ### Footnotes
 
-1. Historical folders retain their published names; framework overrides use the minimum supported by the pinned source.
-2. Upstream repository is unavailable (GitHub 404); the historical Azure build commit is retained, and the published binary is not copied.
-3. Upstream is deprecated; rebuilds use the last source commit before removal.
-4. Flangvik paused this pipeline; rebuilds use the last source commit before the repository moved.
-5. .NET 4.5 variants use the archived BloodHoundAD/SharpHound3 source; 4.7 uses the current 2.X branch.
+1. **ADCollector:** The 4.7 column represents a 4.6.1 target.
+2. **AtYourService, Evasor:** x86 and x64 only.
+3. **Certify, KrbRelay, KrbRelayUp, ShadowSpray:** The specific target is 4.7.2.
+4. **CheeseTools:** The reference pipeline has no successful build on record.
+5. **SharpBlock:** x86 and x64 on 4.0 and 4.5 only.
+6. **SharpDoor:** x64 only.
+7. **Scout:** The listed binaries predate the removal of the source repository.
+8. **SharpSystemTriggers:** The reference pipeline is paused.
 
-## Sources / Credits
+> :warning: **InveighZero:** All build steps are disabled in the reference pipeline.
 
-Upstream repositories and filenames from `config.yaml`, including historical names and aliases:
+# Sources / Credits
 
-- [dev-2null/ADCollector](https://github.com/dev-2null/ADCollector): `ADCollector.exe`
-- [bats3c/ADCSPwn](https://github.com/bats3c/ADCSPwn): `ADCSPwn.exe`
-- [mandiant/ADFSDump](https://github.com/mandiant/ADFSDump): `ADFSDump.exe`
-- [tomcarver16/ADSearch](https://github.com/tomcarver16/ADSearch): `ADSearch.exe`
-- [mitchmoser/AtYourService](https://github.com/mitchmoser/AtYourService): `AtYourService.exe`
-- [Inf0secRabbit/BadAssMacros](https://github.com/Inf0secRabbit/BadAssMacros): `BadAssMacros.exe`
-- [Flangvik/BetterSafetyKatz](https://github.com/Flangvik/BetterSafetyKatz): `BetterSafetyKatz.exe`
-- [GhostPack/Certify](https://github.com/GhostPack/Certify): `Certify.exe`
-- [mdsecactivebreach/Farmer](https://github.com/mdsecactivebreach/Farmer): `Crop.exe`
-- [Flangvik/DeployPrinterNightmare](https://github.com/Flangvik/DeployPrinterNightmare): `DeployPrinterNightmare.exe`
-- [RedSiege/EDD](https://github.com/RedSiege/EDD): `EDD.exe`
-- [mdsecactivebreach/Farmer](https://github.com/mdsecactivebreach/Farmer): `Farmer.exe`
-- [GhostPack/ForgeCert](https://github.com/GhostPack/ForgeCert): `ForgeCert.exe`
-- [rvazarkar/GMSAPasswordReader](https://github.com/rvazarkar/GMSAPasswordReader): `GMSAPasswordReader.exe`
-- [Group3r/Group3r](https://github.com/Group3r/Group3r): `Group3r.exe`
-- [l0ss/Grouper2](https://github.com/l0ss/Grouper2): `Grouper2.exe`
-- [eladshamir/Internal-Monologue](https://github.com/eladshamir/Internal-Monologue): `InternalMonologue.exe`
-- [Kevin-Robertson/InveighZero](https://github.com/Kevin-Robertson/InveighZero): `Inveigh.exe`
-- [cube0x0/KrbRelay](https://github.com/cube0x0/KrbRelay): `KrbRelay.exe`
-- [Dec0ne/KrbRelayUp](https://github.com/Dec0ne/KrbRelayUp): `KrbRelayUp.exe`
-- [GhostPack/Lockless](https://github.com/GhostPack/Lockless): `LockLess.exe`
-- [BC-SECURITY/Moriarty](https://github.com/BC-SECURITY/Moriarty): `Moriarty.exe`
-- [AlmondOffSec/PassTheCert](https://github.com/AlmondOffSec/PassTheCert): `PassTheCert.exe`
-- [mvelazc0/PurpleSharp](https://github.com/mvelazc0/PurpleSharp): `PurpleSharp.exe`
-- [GhostPack/Rubeus](https://github.com/GhostPack/Rubeus): `Rubeus.exe`
-- [antonioCoco/RunasCs](https://github.com/antonioCoco/RunasCs): `RunasCs.exe`, `_RunasCs.exe`
-- [GhostPack/SafetyKatz](https://github.com/GhostPack/SafetyKatz): `SafetyKatz.exe`
-- [vivami/SauronEye](https://github.com/vivami/SauronEye): `SauronEye.exe`
-- [jaredhaight/scout](https://github.com/jaredhaight/scout): `scout.exe`
-- [RedLectroid/SearchOutlook](https://github.com/RedLectroid/SearchOutlook): `SearchOutlook.exe`
-- [GhostPack/Seatbelt](https://github.com/GhostPack/Seatbelt): `Seatbelt.exe`
-- [Dec0ne/ShadowSpray](https://github.com/Dec0ne/ShadowSpray): `ShadowSpray.exe`
-- [S1lkys/SharpKiller](https://github.com/S1lkys/SharpKiller): `Sharp-Killer.exe`
-- [checkymander/Sharp-SMBExec](https://github.com/checkymander/Sharp-SMBExec): `Sharp-SMBExec.exe`
-- [wh0amitz/SharpADWS](https://github.com/wh0amitz/SharpADWS): `SharpADWS.exe`
-- [pkb1s/SharpAllowedToAct](https://github.com/pkb1s/SharpAllowedToAct): `SharpAllowedToAct.exe`
-- [Flangvik/SharpAppLocker](https://github.com/Flangvik/SharpAppLocker): `SharpAppLocker.exe`
-- [CCob/SharpBlock](https://github.com/CCob/SharpBlock): `SharpBlock.exe`
-- [FatRodzianko/SharpBypassUAC](https://github.com/FatRodzianko/SharpBypassUAC): `SharpBypassUAC.exe`
-- [shantanu561993/SharpChisel](https://github.com/shantanu561993/SharpChisel): `SharpChisel.exe`
-- [GhostPack/SharpDPAPI](https://github.com/GhostPack/SharpDPAPI): `SharpChrome.exe`
-- [djhohnstein/SharpChromium](https://github.com/djhohnstein/SharpChromium): `SharpChromium.exe`
-- [chrismaddalena/SharpCloud](https://github.com/chrismaddalena/SharpCloud): `SharpCloud.exe`
-- [rvrsh3ll/SharpCOM](https://github.com/rvrsh3ll/SharpCOM): `SharpCOM.exe`
-- [m0rv4i/SharpCookieMonster](https://github.com/m0rv4i/SharpCookieMonster): `SharpCookieMonster.exe`
-- [slyd0g/SharpCrashEventLog](https://github.com/slyd0g/SharpCrashEventLog): `SharpCrashEventLog.exe`
-- [jnqpblc/SharpDir](https://github.com/jnqpblc/SharpDir): `SharpDir.exe`
-- [infosecn1nja/SharpDoor](https://github.com/infosecn1nja/SharpDoor): `SharpDoor.exe`
-- [GhostPack/SharpDPAPI](https://github.com/GhostPack/SharpDPAPI): `SharpDPAPI.exe`
-- [GhostPack/SharpDump](https://github.com/GhostPack/SharpDump): `SharpDump.exe`
-- [PwnDexter/SharpEDRChecker](https://github.com/PwnDexter/SharpEDRChecker): `SharpEDRChecker.exe`
-- [mandiant/SharPersist](https://github.com/mandiant/SharPersist): `SharPersist.exe`
-- [anthemtotheego/SharpExec](https://github.com/anthemtotheego/SharpExec): `SharpExec.exe`
-- [fullmetalcache/SharpFiles](https://github.com/fullmetalcache/SharpFiles): `sharpfiles.exe`
-- [s0lst1c3/SharpFinder](https://github.com/s0lst1c3/SharpFinder): `SharpFinder.exe`
-- [FSecureLABS/SharpGPOAbuse](https://github.com/FSecureLABS/SharpGPOAbuse): `SharpGPOAbuse.exe`
-- [jfmaes/SharpHandler](https://github.com/jfmaes/SharpHandler): `SharpHandler.exe`
-- [ustayready/SharpHose](https://github.com/ustayready/SharpHose): `SharpHose.exe`
-- [SpecterOps/SharpHound](https://github.com/SpecterOps/SharpHound): `SharpHound.exe`
-- [b4rtik/SharpKatz](https://github.com/b4rtik/SharpKatz): `SharpKatz.exe`
-- [swisskyrepo/SharpLAPS](https://github.com/swisskyrepo/SharpLAPS): `SharpLAPS.exe`
-- [cube0x0/SharpMapExec](https://github.com/cube0x0/SharpMapExec): `SharpMapExec.exe`
-- [b4rtik/SharpMiniDump](https://github.com/b4rtik/SharpMiniDump): `SharpMiniDump.exe`
-- [0xthirteen/SharpMove](https://github.com/0xthirteen/SharpMove): `SharpMove.exe`
-- [S3cur3Th1sSh1t/SharpNamedPipePTH](https://github.com/S3cur3Th1sSh1t/SharpNamedPipePTH): `SharpNamedPipePTH.exe`
-- [juliourena/SharpNoPSExec](https://github.com/juliourena/SharpNoPSExec): `SharpNoPSExec.exe`
-- [rvrsh3ll/SharpPrinter](https://github.com/rvrsh3ll/SharpPrinter): `SharpPrinter.exe`
-- [0xthirteen/SharpRDP](https://github.com/0xthirteen/SharpRDP): `SharpRDP.exe`
-- [jnqpblc/SharpReg](https://github.com/jnqpblc/SharpReg): `SharpReg.exe`
-- [Mayyhem/SharpSCCM](https://github.com/Mayyhem/SharpSCCM): `SharpSCCM.exe`
-- [breakfix/SharpSCOM](https://github.com/breakfix/SharpSCOM): `SharpSCOM.exe`
-- [djhohnstein/SharpSearch](https://github.com/djhohnstein/SharpSearch): `SharpSearch.exe`
-- [G0ldenGunSec/SharpSecDump](https://github.com/G0ldenGunSec/SharpSecDump): `SharpSecDump.exe`
-- [fullmetalcache/SharpFiles](https://github.com/fullmetalcache/SharpFiles): `sharpshares.exe`
-- [mitchmoser/SharpShares](https://github.com/mitchmoser/SharpShares): `SharpShares.exe`
-- [HunnicCyber/SharpSniper](https://github.com/HunnicCyber/SharpSniper): `SharpSniper.exe`
-- [JamesCooteUK/SharpSphere](https://github.com/JamesCooteUK/SharpSphere): `SharpSphere.exe`
-- [jnqpblc/SharpSpray](https://github.com/jnqpblc/SharpSpray): `SharpSpray.exe`
-- [lefayjey/SharpSQLPwn](https://github.com/lefayjey/SharpSQLPwn): `SharpSQLPwn.exe`
-- [0xthirteen/SharpStay](https://github.com/0xthirteen/SharpStay): `SharpStay.exe`
-- [logangoins/SharpSuccessor](https://github.com/logangoins/SharpSuccessor): `SharpSuccessor.exe`
-- [jnqpblc/SharpSvc](https://github.com/jnqpblc/SharpSvc): `SharpSvc.exe`
-- [jnqpblc/SharpTask](https://github.com/jnqpblc/SharpTask): `SharpTask.exe`
-- [HuskyHacks/SharpTokenFinder](https://github.com/HuskyHacks/SharpTokenFinder): `SharpTokenFinder.exe`
-- [GhostPack/SharpUp](https://github.com/GhostPack/SharpUp): `SharpUp.exe`
-- [tevora-threat/SharpView](https://github.com/tevora-threat/SharpView): `SharpView.exe`
-- [mgeeky/SharpWebServer](https://github.com/mgeeky/SharpWebServer): `SharpWebServer.exe`
-- [r3nhat/SharpWifiGrabber](https://github.com/r3nhat/SharpWifiGrabber): `SharpWifiGrabber.exe`
-- [GhostPack/SharpWMI](https://github.com/GhostPack/SharpWMI): `SharpWMI.exe`
-- [nettitude/SharpWSUS](https://github.com/nettitude/SharpWSUS): `SharpWSUS.exe`
-- [nccgroup/nccfsas](https://github.com/nccgroup/nccfsas): `SharpZeroLogon.exe`
-- [matterpreter/Shhmon](https://github.com/matterpreter/Shhmon): `Shhmon.exe`
-- [SnaffCon/Snaffler](https://github.com/SnaffCon/Snaffler): `Snaffler.exe`
-- [RedSiege/SqlClient](https://github.com/RedSiege/SqlClient): `SqlClient.exe`
-- [FuzzySecurity/StandIn](https://github.com/FuzzySecurity/StandIn): `StandIn.exe`
-- [V1V1/SharpScribbles](https://github.com/V1V1/SharpScribbles): `StickyNotesExtract.exe`
-- [CCob/SweetPotato](https://github.com/CCob/SweetPotato): `SweetPotato.exe`
-- [V1V1/SharpScribbles](https://github.com/V1V1/SharpScribbles): `ThunderFox.exe`
-- [MartinIngesen/TokenStomp](https://github.com/MartinIngesen/TokenStomp): `TokenStomp.exe`
-- [dsnezhkov/TruffleSnout](https://github.com/dsnezhkov/TruffleSnout): `TruffleSnout.exe`
-- [rasta-mouse/Watson](https://github.com/rasta-mouse/Watson): `Watson.exe`
-- [eladshamir/Whisker](https://github.com/eladshamir/Whisker): `Whisker.exe`
-- [peass-ng/PEASS-ng](https://github.com/peass-ng/PEASS-ng): `winPEAS.exe`
-- [airzero24/WMIReg](https://github.com/airzero24/WMIReg): `WMIReg.exe`
-<!-- catalog:end -->
+Project links and credits from [Flangvik's original list, including tool descriptions](https://github.com/Flangvik/SharpCollection/blob/3d217aaffdcff23be190907f1016ca6305ce528e/README.md#sources--credits):
+
+* [ADCollector](https://github.com/dev-2null/ADCollector) - @dev-2null
+* [ADCSPwn](https://github.com/bats3c/ADCSPwn) - @bats3c
+* [ADSearch](https://github.com/tomcarver16/ADSearch) - @tomcarver16
+* [ADFSDump](https://github.com/fireeye/ADFSDump) - @FireEye
+* [AtYourService](https://github.com/mitchmoser/AtYourService) - @mitchmoser
+* [BadAssMacros](https://github.com/Flangvik/BadAssMacros) - @Flangvik
+* [BetterSafetyKatz](https://github.com/Flangvik/BetterSafetyKatz) - @Flangvik
+* [Certify](https://github.com/GhostPack/Certify) - @harmj0y, @tifkin_
+* [CheeseTools](https://github.com/klezVirus/CheeseTools) - @klezVirus
+* [EDD](https://github.com/FortyNorthSecurity/EDD) - @FortyNorthSecurity
+* [Evasor](https://github.com/cyberark/Evasor) - @CyberArk
+* [Farmer](https://github.com/mdsecactivebreach/Farmer) - @domchell
+* [ForgeCert](https://github.com/GhostPack/ForgeCert) - @tifkin_
+* [GMSAPasswordReader](https://github.com/rvazarkar/GMSAPasswordReader) - @rvazarkar
+* [DeployPrinterNightmare](https://github.com/Flangvik/DeployPrinterNightmare) - @Flangvik
+* [Grouper2](https://github.com/l0ss/Grouper2) - @mikeloss
+* [Group3r](https://github.com/Group3r/Group3r) - @mikeloss
+* [Internal-Monologue](https://github.com/eladshamir/Internal-Monologue) - @elad_shamir
+* [KrbRelay](https://github.com/cube0x0/KrbRelay) - @cube0x0
+* [KrbRelayUp](https://github.com/Dec0ne/KrbRelayUp) - @dec0ne
+* [LockLess](https://github.com/GhostPack/LockLess) - @GhostPack
+* [Moriarty](https://github.com/BC-SECURITY/Moriarty)
+* [PassTheCert](https://github.com/AlmondOffSec/PassTheCert) - @AlmondOffSec
+* [PurpleSharp](https://github.com/mvelazc0/PurpleSharp) - @mvelazc0
+* [Rubeus](https://github.com/GhostPack/Rubeus) - @GhostPack
+* [RunasCs](https://github.com/antonioCoco/RunasCs) - @splinter_code
+* [SafetyKatz](https://github.com/GhostPack/SafetyKatz) - @gentilkiwi, @subTee, @GhostPack
+* [SauronEye](https://github.com/vivami/SauronEye) - @_vivami
+* [Scout](https://github.com/jaredhaight/scout) - @jaredhaight
+* [SearchOutlook](https://github.com/RedLectroid/SearchOutlook) - @RedLectroid
+* [Seatbelt](https://github.com/GhostPack/Seatbelt) - @GhostPack
+* [ShadowSpray](https://github.com/Dec0ne/ShadowSpray)
+* [Sharp-SMBExec](https://github.com/checkymander/Sharp-SMBExec) - @checkymander
+* [SharpADWS](https://github.com/wh0amitz/SharpADWS) - @wh0amitz
+* [SharpAllowedToAct](https://github.com/pkb1s/SharpAllowedToAct) - @pkb1s
+* [SharpAppLocker](https://github.com/Flangvik/SharpAppLocker) - @Flangvik
+* [SharpBlock](https://github.com/CCob/SharpBlock) - @CCob
+* [SharpBypassUAC](https://github.com/FatRodzianko/SharpBypassUAC) - @rodzianko
+* [SharpChisel](https://github.com/shantanu561993/SharpChisel) - @shantanu561993
+* [SharpChrome](https://github.com/GhostPack/SharpDPAPI) - @GhostPack
+* [SharpChromium](https://github.com/djhohnstein/SharpChromium) - @djhohnstein
+* [SharpCloud](https://github.com/chrismaddalena/SharpCloud) - @chrismaddalena
+* [SharpCOM](https://github.com/rvrsh3ll/SharpCOM) - @424f424f
+* [SharpCookieMonster](https://github.com/m0rv4i/SharpCookieMonster) - @m0rv4i
+* [SharpCrashEventLog](https://github.com/slyd0g/SharpCrashEventLog) - @slyd0g, @limbenjamin
+* [SharpDir](https://github.com/jnqpblc/SharpDir) - @jnqpblc
+* [SharpDoor](https://github.com/infosecn1nja/SharpDoor) - @infosecn1nja
+* [SharpDPAPI](https://github.com/GhostPack/SharpDPAPI) - @GhostPack
+* [SharpDump](https://github.com/GhostPack/SharpDump) - @GhostPack
+* [SharpEDRChecker](https://github.com/PwnDexter/SharpEDRChecker) - @PwnDexter
+* [SharPersist](https://github.com/fireeye/SharPersist)
+* [SharpExec](https://github.com/anthemtotheego/SharpExec) - @anthemtotheego
+* [SharpFiles](https://github.com/fullmetalcache/SharpFiles) - @fullmetalcache
+* [SharpFinder](https://github.com/s0lst1c3/SharpFinder)
+* [SharpGPOAbuse](https://github.com/FSecureLABS/SharpGPOAbuse) - @FSecureLABS
+* [SharpHandler](https://github.com/jfmaes/SharpHandler) - @Jean_Maes_1994
+* [SharpHose](https://github.com/ustayready/SharpHose) - @ustayready
+* [SharpHound](https://github.com/BloodHoundAD/SharpHound) - @BloodHoundAD
+* [SharpKatz](https://github.com/b4rtik/SharpKatz) - @b4rtik
+* [SharpKiller](https://github.com/S1lkys/SharpKiller) - @ZeroMemoryEx, @S1lky_1337
+* [SharpLaps](https://github.com/swisskyrepo/SharpLAPS) - @pentest_swissky
+* [SharpMapExec](https://github.com/cube0x0/SharpMapExec) - @byt3bl33d3r, @cube0x0
+* [SharpMiniDump](https://github.com/b4rtik/SharpMiniDump) - @b4rtik
+* [SharpNamedPipePTH](https://github.com/S3cur3Th1sSh1t/SharpNamedPipePTH) - @S3cur3Th1sSh1t
+* [SharpNoPSExec](https://github.com/juliourena/SharpNoPSExec) - @juliourena
+* [SharpMove](https://github.com/0xthirteen/SharpMove) - @0xthirteen
+* [SharpPrinter](https://github.com/rvrsh3ll/SharpPrinter) - @424f424f
+* [SharpRDP](https://github.com/0xthirteen/SharpRDP) - @0xthirteen
+* [SharpReg](https://github.com/jnqpblc/SharpReg) - @jnqpblc
+* [SharpSecDump](https://github.com/G0ldenGunSec/SharpSecDump) - @G0ldenGunSec
+* [SharpSCCM](https://github.com/Mayyhem/SharpSCCM) - @_Mayyhem
+* [SharpSCOM](https://github.com/breakfix/SharpSCOM) - @breakfix
+* [SharpSearch](https://github.com/djhohnstein/SharpSearch) - @djhohnstein
+* [SharpSMBSpray](https://github.com/rvrsh3ll/SharpSMBSpray) - @424f424f
+* [SharpShares](https://github.com/djhohnstein/SharpShares) - @djhohnstein
+* [SharpSphere](https://github.com/JamesCooteUK/SharpSphere) - @jkcoote, @grzryc
+* [SharpSpray](https://github.com/jnqpblc/SharpSpray) - @jnqpblc
+* [SharpStay](https://github.com/0xthirteen/SharpStay) - @0xthirteen
+* [SharpSuccessor](https://github.com/yourusername/SharpSuccessor)
+* [SharpSvc](https://github.com/jnqpblc/SharpSvc) - @jnqpblc
+* [SharpSystemTriggers](https://github.com/cube0x0/SharpSystemTriggers) - @cube0x0
+* [SharpSniper](https://github.com/HunnicCyber/SharpSniper) - @hunniccyber
+* [SharpSQLPwn](https://github.com/lefayjey/SharpSQLPwn) - @lefayjey
+* [SharpTask](https://github.com/jnqpblc/SharpTask) - @jnqpblc
+* [SharpTokenFinder](https://github.com/HuskyHacks/SharpTokenFinder)
+* [SharpUp](https://github.com/GhostPack/SharpUp) - @GhostPack
+* [SharpView](https://github.com/tevora-threat/SharpView) - @tevora-threat
+* [SharpWMI](https://github.com/GhostPack/SharpWMI) - @GhostPack
+* [SharpWebServer](https://github.com/mgeeky/SharpWebServer) - @mariuszbit
+* [SharpWifiGrabber](https://github.com/r3nhat/SharpWifiGrabber) - @r3n_hat
+* [SharpWSUS](https://github.com/nettitude/SharpWSUS) - @naborstudio
+* [SharpZeroLogon](https://github.com/nccgroup/nccfsas/tree/main/Tools/SharpZeroLogon) - @buffaloverflow
+* [Shhmon](https://github.com/matterpreter/Shhmon) - @Shhmon
+* [SpoolSample](https://github.com/leechristensen/SpoolSample) - @tifkin_
+* [Snaffler](https://github.com/SnaffCon/Snaffler) - @l0ss, @Sh3r4
+* [SqlClient](https://github.com/FortyNorthSecurity/SqlClient) - @FortyNorthSecurity
+* [StandIn](https://github.com/FuzzySecurity/StandIn) - @FuzzySec
+* [StickyNotesExtract](https://github.com/V1V1/SharpScribbles) - @V1V1
+* [SweetPotato](https://github.com/CCob/SweetPotato) - @CCob
+* [ThreatCheck](https://github.com/rasta-mouse/ThreatCheck) - @rasta-mouse
+* [ThunderFox](https://github.com/V1V1/SharpScribbles) - @V1V1
+* [TruffleSnout](https://github.com/dsnezhkov/TruffleSnout) - @dsnezhkov
+* [TokenStomp](https://github.com/MartinIngesen/TokenStomp) - @GabrielLandau, @Mrtn9
+* [Watson](https://github.com/rasta-mouse/Watson) - @rasta-mouse
+* [winPEAS](https://github.com/carlospolop/privilege-escalation-awesome-scripts-suite) - @carlospolop
+* [WMIReg](https://github.com/airzero24/WMIReg) - @airzero24
+* [Whisker](https://github.com/eladshamir/Whisker) - @elad_shamir

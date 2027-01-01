@@ -55,8 +55,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(output.read_bytes(), b"binary")
         self.assertTrue((output.parent / "README.md").is_file())
         readme = (self.repo / "README.md").read_text()
-        self.assertIn("`Example.exe`", readme)
-        self.assertIn("Any", readme)
+        self.assertIn("**1 of 1**", readme)
         self.assertIn("Unchanged", readme)
         self.assertEqual(publish.publish(self.artifacts, self.repo), 0)
 
@@ -108,15 +107,13 @@ class PublicationTests(unittest.TestCase):
             publish.main(["--repository", str(self.repo), "--readme-only", "--check"]), 0
         )
 
-    def test_catalog_distinguishes_disabled_and_partial_platforms(self):
+    def test_refresh_preserves_upstream_table_and_credits(self):
         tool, = build.load_config(self.repo / "config.yaml")
-        enabled = replace(tool, note="Historical target.", aliases=("Alias.exe",))
-        disabled = replace(tool, name="Archived", note=enabled.note, enabled=False)
-        text = publish.catalog([enabled, disabled])
-        self.assertIn("| Example <sup>1</sup> | &#10007; | &#10007; | &#10003; (Any) |", text)
-        self.assertIn("| Archived <sup>1</sup> | &#10007; | &#10007; | Off |", text)
-        self.assertEqual(text.count(enabled.note), 1)
-        self.assertIn(f"]({tool.repository}): `Example.exe`, `Alias.exe`", text)
+        reference = "\n# Available builds\n\n| Other | :x: |\n\n# Sources / Credits\n\n* [Other](https://example.org)\n"
+        text = f"{publish.START}\nstale\n{publish.END}\n{reference}"
+        updated = publish.render_readme(text, [tool, replace(tool, name="Archived", enabled=False)])
+        self.assertIn("**1 of 2**", updated)
+        self.assertEqual(updated.split(publish.END)[1], f"\n{reference}")
 
     def test_applies_upstream_changes_before_validating_artifacts(self):
         path = self.artifact()

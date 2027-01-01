@@ -126,48 +126,6 @@ def read_artifacts(
     return outputs
 
 
-def catalog(tools: list[build.Tool]) -> str:
-    rows = [
-        "| Tool | .NET 4.0 | .NET 4.5 | .NET 4.7 |",
-        "| --- | :---: | :---: | :---: |",
-    ]
-    notes = {}
-    sources = []
-    for tool in tools:
-        variants = {target.folder for target in tool.targets}
-        availability = []
-        for version in ("4.0", "4.5", "4.7"):
-            platforms = [
-                platform for platform in ("Any", "x64", "x86")
-                if f"NetFramework_{version}_{platform}" in variants
-            ]
-            if not platforms:
-                availability.append("&#10007;")
-            elif not tool.enabled:
-                availability.append("Off")
-            elif len(platforms) == 3:
-                availability.append("&#10003;")
-            else:
-                availability.append(f"&#10003; ({', '.join(platforms)})")
-        label = tool.name
-        if tool.note:
-            number = notes.setdefault(tool.note, len(notes) + 1)
-            label += f" <sup>{number}</sup>"
-        rows.append(f"| {label} | {' | '.join(availability)} |")
-        names = [tool.output or f"{tool.name}.exe", *tool.aliases]
-        binaries = ", ".join(f"`{name}`" for name in names)
-        sources.append(f"- [{tool.repository.removeprefix('https://github.com/')}]({tool.repository}): {binaries}")
-    if notes:
-        rows.extend(["", "### Footnotes", ""])
-        rows.extend(f"{number}. {' '.join(note.splitlines())}" for note, number in notes.items())
-    rows.extend([
-        "", "## Sources / Credits", "",
-        "Upstream repositories and filenames from `config.yaml`, including historical names and aliases:",
-        "", *sources,
-    ])
-    return "\n".join(rows)
-
-
 def update_readme(repository: Path, tools: list[build.Tool]) -> bool:
     path = repository / "README.md"
     text = path.read_text(encoding="utf-8")
@@ -183,7 +141,9 @@ def render_readme(text: str, tools: list[build.Tool]) -> str:
         raise build.BuildError("README.md must contain exactly one catalog start and end marker")
     before, remainder = text.split(START)
     _, after = remainder.split(END)
-    return f"{before}{START}\n{catalog(tools)}\n{END}{after}"
+    enabled = sum(tool.enabled for tool in tools)
+    summary = f"This workflow enables **{enabled} of {len(tools)}** entries in `config.yaml`."
+    return f"{before}{START}\n{summary}\n{END}{after}"
 
 
 def publish(root: Path, repository: Path, changes_file: Path | None = None) -> int:
