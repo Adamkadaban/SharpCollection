@@ -128,11 +128,12 @@ def read_artifacts(
 
 def catalog(tools: list[build.Tool]) -> str:
     rows = [
-        "| Binary | Source | 4.0 | 4.5 | 4.7 | Status |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Tool | .NET 4.0 | .NET 4.5 | .NET 4.7 |",
+        "| --- | :---: | :---: | :---: |",
     ]
+    notes = {}
+    sources = []
     for tool in tools:
-        names = [tool.output or f"{tool.name}.exe", *tool.aliases]
         variants = {target.folder for target in tool.targets}
         availability = []
         for version in ("4.0", "4.5", "4.7"):
@@ -140,13 +141,30 @@ def catalog(tools: list[build.Tool]) -> str:
                 platform for platform in ("Any", "x64", "x86")
                 if f"NetFramework_{version}_{platform}" in variants
             ]
-            availability.append(", ".join(platforms) if platforms else "")
-        binary = ", ".join(f"`{name}`" for name in names)
-        source = f"[{tool.repository.removeprefix('https://github.com/')}]({tool.repository})"
-        status = "Configured" if tool.enabled else "Unavailable"
+            if not platforms:
+                availability.append("&#10007;")
+            elif not tool.enabled:
+                availability.append("Off")
+            elif len(platforms) == 3:
+                availability.append("&#10003;")
+            else:
+                availability.append(f"&#10003; ({', '.join(platforms)})")
+        label = tool.name
         if tool.note:
-            status += f": {tool.note.replace('|', r'\|').replace(chr(10), ' ')}"
-        rows.append(f"| {binary} | {source} | {' | '.join(availability)} | {status} |")
+            number = notes.setdefault(tool.note, len(notes) + 1)
+            label += f" <sup>{number}</sup>"
+        rows.append(f"| {label} | {' | '.join(availability)} |")
+        names = [tool.output or f"{tool.name}.exe", *tool.aliases]
+        binaries = ", ".join(f"`{name}`" for name in names)
+        sources.append(f"- [{tool.repository.removeprefix('https://github.com/')}]({tool.repository}): {binaries}")
+    if notes:
+        rows.extend(["", "### Footnotes", ""])
+        rows.extend(f"{number}. {' '.join(note.splitlines())}" for note, number in notes.items())
+    rows.extend([
+        "", "## Sources / Credits", "",
+        "Upstream repositories and filenames from `config.yaml`, including historical names and aliases:",
+        "", *sources,
+    ])
     return "\n".join(rows)
 
 

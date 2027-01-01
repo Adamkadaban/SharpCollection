@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -106,6 +107,16 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(
             publish.main(["--repository", str(self.repo), "--readme-only", "--check"]), 0
         )
+
+    def test_catalog_distinguishes_disabled_and_partial_platforms(self):
+        tool, = build.load_config(self.repo / "config.yaml")
+        enabled = replace(tool, note="Historical target.", aliases=("Alias.exe",))
+        disabled = replace(tool, name="Archived", note=enabled.note, enabled=False)
+        text = publish.catalog([enabled, disabled])
+        self.assertIn("| Example <sup>1</sup> | &#10007; | &#10007; | &#10003; (Any) |", text)
+        self.assertIn("| Archived <sup>1</sup> | &#10007; | &#10007; | Off |", text)
+        self.assertEqual(text.count(enabled.note), 1)
+        self.assertIn(f"]({tool.repository}): `Example.exe`, `Alias.exe`", text)
 
     def test_applies_upstream_changes_before_validating_artifacts(self):
         path = self.artifact()
