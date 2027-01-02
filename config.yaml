@@ -2620,7 +2620,7 @@ tools:
     platform: x86
 - name: winPEAS
   repository: https://github.com/peass-ng/PEASS-ng
-  ref: 924fd78028136f74eb72e39ceb6bc5cfae93b1e0
+  ref: 80d9e78df6899cd5f968d854311f2fff7c2563cc
   solution: winPEAS/winPEASexe/winPEAS/winPEAS.csproj
   toolchain: msbuild
   restore: true
